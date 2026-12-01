@@ -36,6 +36,15 @@ jobs:
             exit 1
           fi
 
+      - name: Validate skill files
+        run: |
+          set -euo pipefail
+
+          for f in evals/evals.json plugin.json .claude-plugin/*.json .codex-plugin/plugin.json .cursor-plugin/plugin.json skills/rocketq/playbook.json skills/rocketq/playbook.schema.json; do
+            jq empty "$f"
+          done
+          node scripts/validate-playbook.mjs
+
       - name: Fail if tag already exists
         run: |
           set -euo pipefail
@@ -84,6 +93,12 @@ jobs:
 
           sed -i -E "s/^version: \".*\"$/version: \"$VERSION\"/" agents/openai.yaml
 
+      - name: Bump playbook version
+        run: |
+          set -euo pipefail
+
+          sed -i -E "s/(\"skillVersion\": \")[^\"]*(\")/\1$VERSION\2/" skills/rocketq/playbook.json
+
       - name: Bump marketplace.json versions
         run: |
           set -euo pipefail
@@ -96,11 +111,14 @@ jobs:
             exit 1
           fi
 
+      - name: Validate bumped versions
+        run: node scripts/validate-playbook.mjs --version "$VERSION"
+
       - name: Commit and push version bump
         run: |
           set -euo pipefail
 
-          version_files="plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .cursor-plugin/plugin.json agents/openai.yaml"
+          version_files="plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .cursor-plugin/plugin.json agents/openai.yaml skills/rocketq/playbook.json"
           if git diff --quiet $version_files; then
             echo "No changes detected — version files already at $VERSION. Skipping commit."
           else

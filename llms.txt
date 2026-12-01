@@ -14,6 +14,8 @@ There is a single skill, `rocketq`. The repository is private for now: installin
 - Never invent or hard-code the app name, public key (`rq_pub_...`), package URL or version; the installing prompt supplies them.
 - If the app has no email form, report and stop. Do not invent one.
 - Never enable an email or flow unless asked. Always preview before `confirm: true`. Never edit a published version. Use `plan_experiment` before any test.
+- Never change, or try to work around, an app's autonomy level, winner bar or unsubscribe limit. Only a signed-in person can, in the dashboard. Preview `decide_suggestion` and `undo_suggestion` before `confirm: true`.
+- Use only the Liquid subset: `{{ variable | filter }}`, no tags, conditions or loops.
 - Never write a token or secret into code, commits or messages.
 
 ## Docs
@@ -26,7 +28,13 @@ There is a single skill, `rocketq`. The repository is private for now: installin
 
 - [Email sign-up form in iOS](skills/rocketq/references/signup-form-ios.md): SwiftUI and UIKit, validation, consent, double opt-in, accessibility, App Store privacy label
 - [Integrate the Swift SDK](skills/rocketq/references/integrate-sdk.md): package, `RocketQ.configure`, `RocketQ.shared.collect`, validation, failures
-- [MCP tools and the safe edit loop](skills/rocketq/references/mcp-tools.md): tool map, versions, switches, parameters, tests
+- [MCP tools and the safe edit loop](skills/rocketq/references/mcp-tools.md): tool map, versions, switches, parameters, tests, the optimizer's suggestions
+- [Writing email copy](skills/rocketq/references/writing-copy.md): subject, preview text, body, voice, claims, what lint enforces
+- [Lifecycle timing](skills/rocketq/references/lifecycle-timing.md): anchors, delays, `catchUp`, the starter flows, sensible limits
+- [Metrics and tests](skills/rocketq/references/metrics-and-tests.md): metric choice, sample sizes, whether a test is worth running, reading a verdict
+- [Liquid](skills/rocketq/references/liquid.md): the supported variables and filters, parameters, what is not supported
+- [Approval and autonomy](skills/rocketq/references/approval-and-autonomy.md): suggestions, the three autonomy levels, who can change what, undo, "Not now" and "Never"
+- [Playbook](skills/rocketq/playbook.json): machine-readable defaults (timing limits, subject and preview guidance, test sizes, lint rules), with a [schema](skills/rocketq/playbook.schema.json)
 
 ## Optional
 

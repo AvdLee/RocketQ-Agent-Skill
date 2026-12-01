@@ -11,6 +11,7 @@ RocketQ exposes an MCP server. Use it to read how emails perform and to change e
 - An email is sent only when **its own switch is on** (`set_email_enabled`) **and its flow's master switch is on** (`set_flow`). New emails and the emails of a newly connected app start off.
 - Turning something on only affects people who enter the flow afterwards. Nobody already in the flow is backfilled. Turning an email off, or pausing its flow, cancels its queued sends.
 - Emails can use **parameters**: named texts such as `{{ intro }}` (how an email opens) and `{{ signature }}` (how it ends), plus any the app adds.
+- RocketQ's optimizer raises **suggestions**: proposed changes (timing, subject, copy, a new email) that wait for a person. How much it may do on its own is the app's **autonomy level**, which only a signed-in person can change. See "Suggestions and autonomy".
 
 ## Connect
 
@@ -38,6 +39,8 @@ The dashboard shows the exact server URL and one-click or command-line installs 
 | `plan_experiment` | Check a test before starting it: shares, metric, recipients needed, days needed. Changes nothing. |
 | `estimate_test_length` | Recipients and days needed for a given lift, without choosing versions. |
 | `list_experiments`, `get_experiment` | Tests and their verdicts. |
+| `list_suggestions` | The optimizer's suggestions for an app (`appId`, optional `status`): what it would change, why, the evidence and its source, what to expect, and the actions on offer. Also returns the app's policy. Without `status` it lists open and running ones; `applied`, `dismissed`, `expired` and `undone` are the history. |
+| `get_policy` | The app's autonomy level (`suggest`, `safe` or `autopilot`), the bar a winner must clear and the unsubscribe limit. Read only. |
 | `list_rollouts` | History: publishes, rollbacks, tests, edits, who and when. |
 | `search_contacts`, `get_contact` | Find a person; see their enrollments, sends and reactions. |
 | `list_sends`, `get_send` | The send log; why a send was cancelled; what was sent. |
@@ -64,6 +67,8 @@ Block emails (layout `document`) add: `get_document`, `describe_blocks`, `list_i
 | `start_experiment`, `start_subject_test`, `start_preheader_test` | Split an email between 2 to 4 versions. | **yes** |
 | `stop_experiment` | End a test; `keep_control` or `promote`. | **yes** |
 | `suppress_contact` | Stop all email to an address. No tool undoes it. | **yes** |
+| `decide_suggestion` | Act on one suggestion with an action it offers (`put_live`, `run_test`, `add_live`, `add_draft`), or hold it back (`later`, `never`). | **yes** |
+| `undo_suggestion` | Put back what an applied suggestion changed. | **yes** |
 | `send_test` | Send one version to the account owner's address only, marked `[Test]`. | no |
 
 Without `confirm: true`, a guarded tool changes nothing and returns a preview. That is the point: use it.
@@ -88,6 +93,57 @@ Rules inside the loop:
 - If `lint_version` reports a problem, do not publish. Fix it or tell the person why it stays.
 - If a test is running on the email, `publish_version` is refused. Stop or finish the test first, with the person's agreement.
 - `send_test` goes only to the account owner. It is the right way to see real rendering; it never reaches customers.
+
+## Suggestions and autonomy
+
+The optimizer looks at how an app's emails perform and raises **suggestions**. A suggestion is a proposal, not a change: nothing in it has happened until a person (or their agent, with the person's yes) decides it, or the app's autonomy level lets that kind of change apply itself.
+
+### What a suggestion is
+
+- Kinds: `timing` (move an email's delay), `subject` (a different subject line), `copy` (a new draft version of an email's text) and `new_email` (an email to add to a flow).
+- Each one carries a title, the change as now against proposed, evidence rows with where each figure comes from, a confidence label (`strong`, `moderate` or `early`), what to expect, and the actions on offer. Show the person the why and the expected result before you act. Never act on a title alone.
+- Actions: `put_live` (change it for everyone now), `run_test` (A/B test it), `add_live` (add the email and switch it on), `add_draft` (add the email as a draft). Only the actions listed on that suggestion can be used. Not every kind offers every action, and a kind of change the engine cannot carry out yet is never offered.
+- Statuses: `open` (waiting), `running` (a test it started is running), `applied`, `dismissed`, `expired` (the email changed after the suggestion was written, so it was closed) and `undone`.
+- A list can be empty. Say so; do not invent suggestions.
+
+### Autonomy: the three levels
+
+The level is a per-app setting. The default is **Suggest**.
+
+| Level (`get_policy`) | Name in the dashboard | What may apply itself |
+| --- | --- | --- |
+| `suggest` | Suggest | Nothing. Every suggestion waits for a person. |
+| `safe` | Auto-apply safe changes | Starting a test and applying a winner that clears the person's bar. |
+| `autopilot` | Autopilot | The same, plus a timing change without a test when the evidence is `strong`, plus adding a draft. |
+
+At every level, the optimizer never adds an email, switches one on, or puts new copy live without a test by itself. Those stay with the person.
+
+`get_policy` also returns two limits the person chose: the bar a winner must clear before it is applied (`minImprovement`, a fraction: `0.3` means 30% better than today) and the unsubscribe limit after a change (`maxUnsubscribe`, a fraction of recipients). Read them; never state them from memory.
+
+**There is deliberately no tool to change the policy, the bar or the limit.** Only a signed-in person can, in the dashboard under Settings, Self-learning. If asked to raise the level ("let it run on autopilot"), do not look for a workaround and do not edit settings through any other tool. Say that only the person can change it and where, and offer to explain what each level does.
+
+### Human wins for 7 days
+
+If a person or their agent changed an email in the last 7 days, the optimizer does not apply anything to it by itself, whatever the level. It can still suggest. Your own changes through this server count, so an edit you make holds back automatic changes on that email for a week. The change has to be recorded in the email's history (`list_rollouts`): a new version, a publish, a timing change, a test. Whether an in-place draft edit is recorded is Unverified.
+
+Also: a suggestion is refused if the email's live version or timing changed since the suggestion was written. Read it again with `list_suggestions`; a fresh one follows when there is a reason.
+
+### Deciding a suggestion
+
+1. `list_suggestions` for the app. Read the evidence, the source of each figure, and the actions on offer.
+2. Pick the action the person wants. If they have not said, recommend the suggestion's primary one and say why. A `new_email` suggestion is created off unless the person chooses `add_live`, and then say that switching on only reaches people who enter the flow afterwards.
+3. Call `decide_suggestion` **without** `confirm`. It only returns a preview: the summary, what it expects and the actions. Nothing changes. For `later` and `never` it also only previews.
+4. Show the preview. Wait for an explicit yes for this suggestion and this action.
+5. Repeat the call with `confirm: true`. Pass a short `reason` for `later` or `never`.
+6. Verify with `list_suggestions` (status) and `list_rollouts`.
+
+Rules:
+
+- Never send `confirm: true` as the first call, here as everywhere.
+- `put_live` on `copy` or `subject` changes what everyone gets, queued emails included. Prefer `run_test` when `plan_experiment` says the volume allows it. When the volume is too small to test, say that putting new copy live without a test is not proof of improvement, and show a preview first. Do not put new copy live without the person seeing the preview.
+- `decide_suggestion` with `later` holds that kind of change on that email back for 90 days. `never` holds it back until a person allows it again in the dashboard (Settings, Self-learning); no tool lifts it. Use them only when the person asked to dismiss the suggestion. Do not use `never` to make a list shorter.
+- `undo_suggestion` puts back what an applied suggestion changed: the earlier timing (emails already queued keep their time), the previous live version, or it switches off and archives the email it added. Preview first, then confirm. It only works on an `applied` suggestion. A test that is still `running` is ended with `stop_experiment`, not undone.
+- Optimizer changes appear in `list_rollouts` like any other change. Check it before you edit an email the optimizer touched.
 
 ## Switches and flows
 

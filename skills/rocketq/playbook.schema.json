@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RocketQ playbook",
+  "description": "Machine-readable guidance defaults for an agent that writes or adjusts lifecycle email.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "skillVersion", "status", "timing", "subject", "preheader", "testing", "lint"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+    "skillVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "status": { "type": "string", "minLength": 1 },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "note", "flows", "spacing"],
+      "properties": {
+        "unit": { "type": "string", "enum": ["hours"] },
+        "note": { "type": "string", "minLength": 1 },
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["flowId", "steps"],
+            "properties": {
+              "flowId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["stepId", "anchor", "defaultDelayHours", "minDelayHours", "maxDelayHours", "rationale", "basis"],
+                  "properties": {
+                    "stepId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+                    "anchor": { "type": "string", "enum": ["event", "expiration"] },
+                    "defaultDelayHours": { "type": "integer" },
+                    "minDelayHours": { "type": "integer" },
+                    "maxDelayHours": { "type": "integer" },
+                    "rationale": { "type": "string", "minLength": 1 },
+                    "basis": { "type": "string", "enum": ["product-default", "convention"] }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minHoursBetweenEmailsInOneFlow", "exception", "rationale", "basis"],
+          "properties": {
+            "minHoursBetweenEmailsInOneFlow": { "type": "integer", "minimum": 0 },
+            "exception": { "type": "string", "minLength": 1 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "basis": { "type": "string", "enum": ["product-default", "convention"] }
+          }
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetMinChars", "targetMaxChars", "lintWarnAboveChars", "countsRendered", "rationale", "mustWorkWithoutFirstName", "avoid"],
+      "properties": {
+        "targetMinChars": { "type": "integer", "minimum": 1 },
+        "targetMaxChars": { "type": "integer", "minimum": 1 },
+        "lintWarnAboveChars": { "type": "integer", "minimum": 1 },
+        "countsRendered": { "type": "boolean" },
+        "rationale": { "type": "string", "minLength": 1 },
+        "mustWorkWithoutFirstName": { "type": "boolean" },
+        "avoid": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "preheader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "recommended", "targetMinChars", "targetMaxChars", "lintWarnAboveChars", "rationale", "mustDifferFromSubject"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "recommended": { "type": "boolean" },
+        "targetMinChars": { "type": "integer", "minimum": 1 },
+        "targetMaxChars": { "type": "integer", "minimum": 1 },
+        "lintWarnAboveChars": { "type": "integer", "minimum": 1 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "mustDifferFromSubject": { "type": "boolean" }
+      }
+    },
+    "testing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minDeliveredPerVersionToRead", "minDeliveredForRates", "minSharePercentPerVersion", "versionsMin", "versionsMax", "conversionWindowDays", "feasibleWithinDays", "concurrentTestsPerEmail", "opensAllowedFor", "rationale", "recipientsPerVersion", "whenNotToTest"],
+      "properties": {
+        "minDeliveredPerVersionToRead": { "type": "integer", "minimum": 1 },
+        "minDeliveredForRates": { "type": "integer", "minimum": 1 },
+        "minSharePercentPerVersion": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "versionsMin": { "type": "integer", "minimum": 2 },
+        "versionsMax": { "type": "integer", "minimum": 2 },
+        "conversionWindowDays": { "type": "integer", "minimum": 1 },
+        "feasibleWithinDays": { "type": "integer", "minimum": 1 },
+        "concurrentTestsPerEmail": { "type": "integer", "minimum": 1, "maximum": 1 },
+        "opensAllowedFor": { "type": "array", "items": { "type": "string", "enum": ["subject", "preheader"] } },
+        "rationale": { "type": "string", "minLength": 1 },
+        "recipientsPerVersion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["assumptions", "rows"],
+          "properties": {
+            "assumptions": { "type": "string", "minLength": 1 },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["baselineRatePercent", "relativeLiftPercent", "recipients"],
+                "properties": {
+                  "baselineRatePercent": { "type": "number", "minimum": 0.1, "maximum": 99 },
+                  "relativeLiftPercent": { "type": "number", "minimum": 1 },
+                  "recipients": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "whenNotToTest": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "lint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "enforced", "guidance"],
+      "properties": {
+        "note": { "type": "string", "minLength": 1 },
+        "enforced": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "severity", "rule"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+(\\.[a-z-]+)+$" },
+              "severity": { "type": "string", "enum": ["error", "warning"] },
+              "rule": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "guidance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rule"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+(\\.[a-z-]+)+$" },
+              "rule": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "./playbook.schema.json",
+  "schemaVersion": 1,
+  "skillVersion": "0.2.0",
+  "status": "Guidance defaults for an agent that writes or adjusts lifecycle email. They are starting points and guard rails, not measured optima. The tools (plan_experiment, lint_version, get_email) are authoritative when they disagree.",
+  "timing": {
+    "unit": "hours",
+    "note": "A positive delay is after the event. With anchor expiration, a negative delay is before the end of the trial or subscription. Defaults are the starter emails a newly connected app begins with; read the app's real values with get_email. The clamps are guidance: staying inside them is a judgement, not a measured optimum.",
+    "flows": [
+      {
+        "flowId": "trial-onboarding",
+        "steps": [
+          { "stepId": "welcome", "anchor": "event", "defaultDelayHours": 1, "minDelayHours": 0, "maxDelayHours": 3, "rationale": "The welcome should land while the customer is still in the first session; later it reads as unrelated.", "basis": "convention" },
+          { "stepId": "ending", "anchor": "expiration", "defaultDelayHours": -24, "minDelayHours": -72, "maxDelayHours": -4, "rationale": "Early enough to act on and cancel, late enough to be remembered. A trial of a day or two needs the short end.", "basis": "convention" }
+        ]
+      },
+      {
+        "flowId": "trial-cancelled",
+        "steps": [
+          { "stepId": "followup", "anchor": "event", "defaultDelayHours": 2, "minDelayHours": 1, "maxDelayHours": 48, "rationale": "Close enough that the customer remembers why, not so close that it feels like pursuit.", "basis": "convention" }
+        ]
+      },
+      {
+        "flowId": "billing-issue",
+        "steps": [
+          { "stepId": "fix", "anchor": "event", "defaultDelayHours": 1, "minDelayHours": 0, "maxDelayHours": 24, "rationale": "A failed payment is fixed fastest when the customer hears about it the same day.", "basis": "convention" },
+          { "stepId": "last-call", "anchor": "event", "defaultDelayHours": 72, "minDelayHours": 48, "maxDelayHours": 120, "rationale": "Leave room for the first email to work and for the store to retry before a final reminder.", "basis": "convention" }
+        ]
+      },
+      {
+        "flowId": "renewal-off",
+        "steps": [
+          { "stepId": "checkin", "anchor": "expiration", "defaultDelayHours": -720, "minDelayHours": -720, "maxDelayHours": -48, "rationale": "Turning off auto-renew rarely signals unhappiness, so wait until access is about to end. Scaled to the plan so a monthly plan is not reminded before it has started.", "basis": "product-default" }
+        ]
+      },
+      {
+        "flowId": "expired-winback",
+        "steps": [
+          { "stepId": "miss-you", "anchor": "event", "defaultDelayHours": 168, "minDelayHours": 72, "maxDelayHours": 336, "rationale": "Give the customer time to feel the gap, and lead with something new rather than an ask.", "basis": "convention" },
+          { "stepId": "offer", "anchor": "event", "defaultDelayHours": 720, "minDelayHours": 336, "maxDelayHours": 2160, "rationale": "A second touch with a reason to return. Only worth sending when a real offer exists.", "basis": "convention" }
+        ]
+      },
+      {
+        "flowId": "subscription-winback",
+        "steps": [
+          { "stepId": "thanks", "anchor": "event", "defaultDelayHours": 168, "minDelayHours": 72, "maxDelayHours": 336, "rationale": "Thank a paying customer and ask how it went before asking them to return.", "basis": "convention" },
+          { "stepId": "offer", "anchor": "event", "defaultDelayHours": 720, "minDelayHours": 336, "maxDelayHours": 2160, "rationale": "A way back, after the thanks has had time to land. Only worth sending when a real offer exists.", "basis": "convention" }
+        ]
+      },
+      {
+        "flowId": "review-request",
+        "steps": [
+          { "stepId": "ask", "anchor": "event", "defaultDelayHours": 336, "minDelayHours": 240, "maxDelayHours": 504, "rationale": "Ask after the customer has had real use of the app, not at the first payment.", "basis": "convention" }
+        ]
+      }
+    ],
+    "spacing": {
+      "minHoursBetweenEmailsInOneFlow": 24,
+      "exception": "A reminder pair before an end date may sit closer.",
+      "rationale": "Several emails in a day read as noise to the customer and raise unsubscribes. Guidance, not enforced by the server.",
+      "basis": "convention"
+    }
+  },
+  "subject": {
+    "targetMinChars": 40,
+    "targetMaxChars": 60,
+    "lintWarnAboveChars": 100,
+    "countsRendered": true,
+    "rationale": "Short subjects stay readable on a phone. Lint warns past 100 characters and says inboxes cut a subject off around 60; how much shows differs per mail app (Unverified as a rule). Lint counts the written text including {{ }} tags, so also check the rendered subject with preview_email.",
+    "mustWorkWithoutFirstName": true,
+    "avoid": ["fake Re: or Fwd:", "words in ALL CAPS for urgency", "promising something the email does not deliver"]
+  },
+  "preheader": {
+    "required": false,
+    "recommended": true,
+    "targetMinChars": 90,
+    "targetMaxChars": 130,
+    "lintWarnAboveChars": 150,
+    "rationale": "Without preview text, inboxes show the first words of the email instead. Lint warns when it is empty or longer than 150 characters and says most inboxes show about 90 to 140 (Unverified as a rule). Add what the subject lacks; do not repeat it.",
+    "mustDifferFromSubject": true
+  },
+  "testing": {
+    "minDeliveredPerVersionToRead": 30,
+    "minDeliveredForRates": 100,
+    "minSharePercentPerVersion": 10,
+    "versionsMin": 2,
+    "versionsMax": 4,
+    "conversionWindowDays": 14,
+    "feasibleWithinDays": 56,
+    "concurrentTestsPerEmail": 1,
+    "opensAllowedFor": ["subject", "preheader"],
+    "rationale": "Floors the server applies: a version needs 30 delivered emails before the analysis reads it, rates need 100 delivered to be called enough data, each version needs at least 10 percent of recipients, and plan_experiment calls a test feasible when it fits in 56 days. Always run plan_experiment; its numbers for the email's real baseline win over the table.",
+    "recipientsPerVersion": {
+      "assumptions": "Two versions, 95 percent confidence, 80 percent power, standard two-proportion formula. Illustrative; more versions need more recipients per version.",
+      "rows": [
+        { "baselineRatePercent": 2, "relativeLiftPercent": 20, "recipients": 21100 },
+        { "baselineRatePercent": 2, "relativeLiftPercent": 30, "recipients": 9800 },
+        { "baselineRatePercent": 2, "relativeLiftPercent": 50, "recipients": 3800 },
+        { "baselineRatePercent": 5, "relativeLiftPercent": 20, "recipients": 8200 },
+        { "baselineRatePercent": 5, "relativeLiftPercent": 30, "recipients": 3800 },
+        { "baselineRatePercent": 5, "relativeLiftPercent": 50, "recipients": 1500 },
+        { "baselineRatePercent": 10, "relativeLiftPercent": 20, "recipients": 3800 },
+        { "baselineRatePercent": 10, "relativeLiftPercent": 30, "recipients": 1800 },
+        { "baselineRatePercent": 10, "relativeLiftPercent": 50, "recipients": 700 },
+        { "baselineRatePercent": 20, "relativeLiftPercent": 20, "recipients": 1700 },
+        { "baselineRatePercent": 20, "relativeLiftPercent": 30, "recipients": 800 },
+        { "baselineRatePercent": 20, "relativeLiftPercent": 50, "recipients": 300 }
+      ]
+    },
+    "whenNotToTest": [
+      "plan_experiment reports feasible false",
+      "the change is a matter of voice you could judge by reading",
+      "another test is already running on the email"
+    ]
+  },
+  "lint": {
+    "note": "Rules lint_version applies. Errors block publishing; warnings are for a person to weigh. Guidance rules are not enforced by the server; an agent should follow them anyway.",
+    "enforced": [
+      { "id": "subject.empty", "severity": "error", "rule": "The subject must not be empty." },
+      { "id": "body.no-text", "severity": "error", "rule": "The email must contain text." },
+      { "id": "liquid.unbalanced", "severity": "error", "rule": "{{ and }} must balance." },
+      { "id": "liquid.unknown-variable", "severity": "error", "rule": "Every variable, also one after a filter, must be a built-in variable or one of the app's parameters." },
+      { "id": "links.not-https", "severity": "error", "rule": "Links must be valid https links." },
+      { "id": "render.empty", "severity": "error", "rule": "The email must render with content." },
+      { "id": "subject.long", "severity": "warning", "rule": "A subject over 100 characters is flagged." },
+      { "id": "preheader.missing", "severity": "warning", "rule": "Empty preview text is flagged." },
+      { "id": "preheader.long", "severity": "warning", "rule": "Preview text over 150 characters is flagged." },
+      { "id": "liquid.unknown-filter", "severity": "warning", "rule": "An unknown filter is ignored and flagged." },
+      { "id": "text.em-dash", "severity": "warning", "rule": "An em dash is flagged." },
+      { "id": "links.http", "severity": "warning", "rule": "An http link is flagged." },
+      { "id": "links.none", "severity": "warning", "rule": "A themed email with no link is flagged." },
+      { "id": "plain.dropped-parts", "severity": "warning", "rule": "In a plain email, a button, callout, numbered steps, text after the button and images are not shown and are flagged." },
+      { "id": "images.alt", "severity": "warning", "rule": "In a block email, an image without alt text is flagged." }
+    ],
+    "guidance": [
+      { "id": "subject.length", "rule": "Aim for the subject range in this file." },
+      { "id": "preheader.length", "rule": "Aim for the preview text range in this file and do not repeat the subject." },
+      { "id": "greeting.fallback", "rule": "Open with {{ intro }}, or give first_name a default. Never greet with a bare {{ first_name }}." },
+      { "id": "cta.single", "rule": "One main call to action per email." },
+      { "id": "claims.sourced", "rule": "No invented number, testimonial, discount or deadline. Use only facts the person supplied." },
+      { "id": "liquid.subset", "rule": "Use only {{ variable | filter }}. No tags, conditions or loops; they would be sent as written." },
+      { "id": "html.none", "rule": "Do not write raw HTML for an email." }
+    ]
+  }
+}
