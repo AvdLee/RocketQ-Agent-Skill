@@ -108,7 +108,7 @@ Suggestions are proposals for a person to review in their Inbox. A suggestion is
 
 - Kinds: `timing` (move an email's delay), `subject` (a different subject line), `copy` (a new draft version of an email's text) and `new_email` (an email to add to a flow).
 - Each one carries a title, the change as now against proposed, evidence rows with where each figure comes from, a confidence label (`strong`, `moderate` or `early`), what to expect, and the actions on offer. `origin` says who wrote it. Show the person the why and the expected result before you act. Never act on a title alone.
-- `strong` is reserved for the optimizer's own measurements. A suggestion you write is `early` or `moderate`.
+- `strong` is reserved for the optimizer's own measurements. A suggestion you write is `early` or `moderate`, and it always waits for a person.
 - Actions: `put_live` (change it for everyone now), `run_test` (A/B test it), `add_live` (add the email and switch it on), `add_draft` (add the email as a draft). Only the actions listed on that suggestion can be used. Not every kind offers every action, and a kind of change the engine cannot carry out yet is never offered. A subject offers `run_test` first and `put_live`; copy offers `put_live`; timing offers `put_live`; a new email offers `add_live` and `add_draft`.
 - Statuses: `open` (waiting), `running` (a test it started is running), `applied`, `dismissed`, `expired` (the email changed after the suggestion was written, so it was closed) and `undone`. The `decision` field says how a suggestion was closed when no person pressed an action: `auto` (applied itself), `stop` (a person stopped its test), `no_winner` (the test ended without a winner), `harm` (the test stopped for unsubscribes or complaints) or `rollback` (undone on its own, see below).
 - A list can be empty. Say so; do not invent suggestions. The optimizer's own pass may not run for every account yet (Unverified per account).
@@ -129,7 +129,7 @@ Rules:
 - Stay inside the limits in `playbook.json` (timing clamps, subject and preview length). A suggestion you write is held to the same guidance as an edit.
 - A `new_email` suggestion carries the whole email; its content follows the same rules as `create_email` (Liquid subset, no raw HTML).
 - Tell the person it is in their Inbox and that they decide. They can also ask you to approve it with `decide_suggestion`, which needs its own preview and yes.
-- On an app whose level applies safe changes, the optimizer's own pass may later start the A/B test that an open subject suggestion offers, if nobody changed that email in the last 7 days. Say so before you write one. A test is not a change for everyone. Copy, new emails and timing suggestions you write never apply themselves: they need a person (timing without a test needs strong evidence, which you cannot claim). Whether a test that would take months is refused at that point is Unverified.
+- **A suggestion you write always waits for a person, at every autonomy level.** The optimizer never applies, tests or promotes one (its origin shows as `mcp:...`, not the optimizer's). Only a person decides it, or you do with their yes through `decide_suggestion`. Only suggestions the optimizer wrote itself can apply themselves.
 
 ### Autonomy: the three levels
 

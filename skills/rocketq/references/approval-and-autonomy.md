@@ -60,7 +60,7 @@ Use `suggest_change` when you see something worth changing but the person has no
 - For copy, create the draft first with `create_version`, lint and preview it, then pass its id. Creating the draft is an edit and holds back automatic changes on that email for 7 days.
 - One open suggestion per email and kind. If one already waits, you get that one back and yours is not saved; tell the person.
 - If the person held that kind of change back (Not now, Never), the tool refuses. Do not retry or work around it.
-- On an app that applies safe changes, the optimizer's pass may later start the A/B test a subject suggestion offers (not when anyone changed the email in the last 7 days). Say that when you write one.
+- A suggestion you write always waits for a person, at every autonomy level. The optimizer never applies, tests or promotes it; only suggestions the optimizer wrote itself can apply themselves. Say that to the person.
 - If the person then says "go ahead", use `decide_suggestion` with its own preview and yes.
 
 ## Tests and winners
