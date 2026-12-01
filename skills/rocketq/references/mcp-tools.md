@@ -11,7 +11,7 @@ RocketQ exposes an MCP server. Use it to read how emails perform and to change e
 - An email is sent only when **its own switch is on** (`set_email_enabled`) **and its flow's master switch is on** (`set_flow`). New emails and the emails of a newly connected app start off.
 - Turning something on only affects people who enter the flow afterwards. Nobody already in the flow is backfilled. Turning an email off, or pausing its flow, cancels its queued sends.
 - Emails can use **parameters**: named texts such as `{{ intro }}` (how an email opens) and `{{ signature }}` (how it ends), plus any the app adds.
-- RocketQ's optimizer raises **suggestions**: proposed changes (timing, subject, copy, a new email) that wait for a person. How much it may do on its own is the app's **autonomy level**, which only a signed-in person can change. See "Suggestions and autonomy".
+- RocketQ's optimizer, and agents like you, put **suggestions** in the person's Inbox: proposed changes (timing, subject, copy, a new email) that wait for a person. How much it may do on its own is the app's **autonomy level**, which only a signed-in person can change. See "Suggestions and autonomy".
 
 ## Connect
 
@@ -69,6 +69,7 @@ Block emails (layout `document`) add: `get_document`, `describe_blocks`, `list_i
 | `suppress_contact` | Stop all email to an address. No tool undoes it. | **yes** |
 | `decide_suggestion` | Act on one suggestion with an action it offers (`put_live`, `run_test`, `add_live`, `add_draft`), or hold it back (`later`, `never`). | **yes** |
 | `undo_suggestion` | Put back what an applied suggestion changed. | **yes** |
+| `suggest_change` | Write a subject, timing, copy or new-email suggestion into the person's Inbox. Applies nothing itself. | no (it only adds to the Inbox) |
 | `send_test` | Send one version to the account owner's address only, marked `[Test]`. | no |
 
 Without `confirm: true`, a guarded tool changes nothing and returns a preview. That is the point: use it.
@@ -96,15 +97,39 @@ Rules inside the loop:
 
 ## Suggestions and autonomy
 
-The optimizer looks at how an app's emails perform and raises **suggestions**. A suggestion is a proposal, not a change: nothing in it has happened until a person (or their agent, with the person's yes) decides it, or the app's autonomy level lets that kind of change apply itself.
+Suggestions are proposals for a person to review in their Inbox. A suggestion is not a change: nothing in it has happened until a person (or their agent, with the person's yes) decides it, or the app's autonomy level lets that kind of change apply itself.
+
+### Who writes them
+
+- **The optimizer** writes **timing** suggestions only, from the app's own data (see "Timing suggestions" below). It cannot write words.
+- **An agent** writes **subject**, **copy** and **new email** suggestions with `suggest_change`, and may also write timing ones. Those are the agent's proposals, not measurements.
 
 ### What a suggestion is
 
 - Kinds: `timing` (move an email's delay), `subject` (a different subject line), `copy` (a new draft version of an email's text) and `new_email` (an email to add to a flow).
-- Each one carries a title, the change as now against proposed, evidence rows with where each figure comes from, a confidence label (`strong`, `moderate` or `early`), what to expect, and the actions on offer. Show the person the why and the expected result before you act. Never act on a title alone.
-- Actions: `put_live` (change it for everyone now), `run_test` (A/B test it), `add_live` (add the email and switch it on), `add_draft` (add the email as a draft). Only the actions listed on that suggestion can be used. Not every kind offers every action, and a kind of change the engine cannot carry out yet is never offered.
-- Statuses: `open` (waiting), `running` (a test it started is running), `applied`, `dismissed`, `expired` (the email changed after the suggestion was written, so it was closed) and `undone`.
-- A list can be empty. Say so; do not invent suggestions.
+- Each one carries a title, the change as now against proposed, evidence rows with where each figure comes from, a confidence label (`strong`, `moderate` or `early`), what to expect, and the actions on offer. `origin` says who wrote it. Show the person the why and the expected result before you act. Never act on a title alone.
+- `strong` is reserved for the optimizer's own measurements. A suggestion you write is `early` or `moderate`.
+- Actions: `put_live` (change it for everyone now), `run_test` (A/B test it), `add_live` (add the email and switch it on), `add_draft` (add the email as a draft). Only the actions listed on that suggestion can be used. Not every kind offers every action, and a kind of change the engine cannot carry out yet is never offered. A subject offers `run_test` first and `put_live`; copy offers `put_live`; timing offers `put_live`; a new email offers `add_live` and `add_draft`.
+- Statuses: `open` (waiting), `running` (a test it started is running), `applied`, `dismissed`, `expired` (the email changed after the suggestion was written, so it was closed) and `undone`. The `decision` field says how a suggestion was closed when no person pressed an action: `auto` (applied itself), `stop` (a person stopped its test), `no_winner` (the test ended without a winner), `harm` (the test stopped for unsubscribes or complaints) or `rollback` (undone on its own, see below).
+- A list can be empty. Say so; do not invent suggestions. The optimizer's own pass may not run for every account yet (Unverified per account).
+
+### Writing a suggestion: `suggest_change`
+
+`suggest_change` puts a change into the person's Inbox. The call itself changes nothing in any email, whatever the autonomy level.
+
+Arguments: `appId`; `kind` (`subject`, `timing`, `copy`, `new_email`); `flow` (the flow id from `list_flows`); `emailId` (not for `new_email`); `title` (what changes, in plain words); `lead` (one sentence on why); `expected` (what to expect, including the risk); `evidence` (1 to 4 rows, each with `value`, `text` and `source`); `confidence` (`early` or `moderate`, default `early`); and what the kind needs: `subject`, `delayHours`, `versionId` or `email`. It needs a `write` token.
+
+Rules:
+
+- **Evidence needs a source.** Every row says where its number or observation comes from (for example `get_performance` for a window, or a flow's own history). Never invent a figure or a source. If you have no evidence, say that in the text, use `early`, and let the person decide.
+- **Never claim `strong`.** The tool refuses it. Use `early` for a hunch or a small sample, `moderate` for a clear pattern you checked in the data. Say so to the person in plain words; do not describe your own suggestion as measured by the optimizer.
+- **Copy needs a draft you created first.** Call `create_version` (with the changed fields and a `note`), run `lint_version` and `preview_email`, then pass that draft's id as `versionId`. The tool refuses a version that is not a draft of that email. Creating the draft is a recorded change to the email, so it holds back the optimizer's automatic changes on that email for 7 days (see below).
+- **One open suggestion per email and kind.** A second call returns the suggestion that already waits and does not replace it. If the person wants different wording, tell them the first one is still open; do not assume yours was saved.
+- **Held-back items are refused.** If the person chose Not now or Never for that kind of change on that email, the tool returns `suggested: false` and says why. Do not retry, rephrase or change the kind to get around it.
+- Stay inside the limits in `playbook.json` (timing clamps, subject and preview length). A suggestion you write is held to the same guidance as an edit.
+- A `new_email` suggestion carries the whole email; its content follows the same rules as `create_email` (Liquid subset, no raw HTML).
+- Tell the person it is in their Inbox and that they decide. They can also ask you to approve it with `decide_suggestion`, which needs its own preview and yes.
+- On an app whose level applies safe changes, the optimizer's own pass may later start the A/B test that an open subject suggestion offers, if nobody changed that email in the last 7 days. Say so before you write one. A test is not a change for everyone. Copy, new emails and timing suggestions you write never apply themselves: they need a person (timing without a test needs strong evidence, which you cannot claim). Whether a test that would take months is refused at that point is Unverified.
 
 ### Autonomy: the three levels
 
@@ -113,7 +138,7 @@ The level is a per-app setting. The default is **Suggest**.
 | Level (`get_policy`) | Name in the dashboard | What may apply itself |
 | --- | --- | --- |
 | `suggest` | Suggest | Nothing. Every suggestion waits for a person. |
-| `safe` | Auto-apply safe changes | Starting a test and applying a winner that clears the person's bar. |
+| `safe` | Auto-apply safe changes | Starting a test, and putting a test's winner live when it clears the person's bar. |
 | `autopilot` | Autopilot | The same, plus a timing change without a test when the evidence is `strong`, plus adding a draft. |
 
 At every level, the optimizer never adds an email, switches one on, or puts new copy live without a test by itself. Those stay with the person.
@@ -124,9 +149,33 @@ At every level, the optimizer never adds an email, switches one on, or puts new 
 
 ### Human wins for 7 days
 
-If a person or their agent changed an email in the last 7 days, the optimizer does not apply anything to it by itself, whatever the level. It can still suggest. Your own changes through this server count, so an edit you make holds back automatic changes on that email for a week. The change has to be recorded in the email's history (`list_rollouts`): a new version, a publish, a timing change, a test. Whether an in-place draft edit is recorded is Unverified.
+If a person or their agent changed an email in the last 7 days, the optimizer does not apply anything to it by itself, whatever the level. It can still suggest. Your own changes through this server count, so an edit you make holds back automatic changes on that email for a week. The change has to be recorded in the email's history (`list_rollouts`): a new version (a draft counts), a publish, a timing change, a test. Whether an in-place draft edit is recorded is Unverified. Writing a suggestion is not an edit.
 
 Also: a suggestion is refused if the email's live version or timing changed since the suggestion was written. Read it again with `list_suggestions`; a fresh one follows when there is a reason.
+
+### Running tests and winners
+
+- A test a suggestion started shows as `running`. When its challenger is clearly better, the optimizer puts it live by itself only on **Auto-apply** or **Autopilot**, when the winner clears the person's bar, and nobody changed the email after the test began. Only changes after the test began count, and only within the last 7 days; the test's own start (including one begun by approving a suggestion) is not an edit.
+- Otherwise the Running tab in the Inbox offers **Put winner live** and a person decides.
+- `decide_suggestion` does not cover "Put winner live": its actions are only `put_live`, `run_test`, `add_live`, `add_draft`, `later` and `never`. There is no suggestion-specific tool for it. The general `stop_experiment` with `outcome: promote` (preview, yes, `confirm: true`) ends a test and makes a version live, and the optimizer's next pass closes the suggestion as applied. Whether that is an intended route for a suggestion's test is Unverified; say so, and do not claim to have used "Put winner live".
+- A test that ended without a winner closes its suggestion as dismissed (`no_winner`); the current version stays live.
+
+### Automatic rollback
+
+A change that **applied itself** is undone automatically when, in the first 7 days after it, unsubscribes among the emails sent since pass the person's limit (`maxUnsubscribe`), and only once at least 100 of those emails were delivered. Less than that proves nothing, so nothing is undone. It is the same undo as `undo_suggestion`; the suggestion is then `undone` with decision `rollback`. Emails already queued keep their time.
+
+- **A change a person made is never reversed this way.** That includes a suggestion decided through `decide_suggestion`: the person's yes makes it theirs.
+- It is a net, not a promise. Tell the person it covers only changes that applied themselves, only for 7 days, only on unsubscribes (not on clicks or complaints), and not on very small volumes.
+
+### Timing suggestions from the optimizer
+
+The optimizer writes a timing suggestion from the app's own people who reached the flow's goal. It looks at an enabled email that goes out a fixed time after an event, and at how many of those people reached the goal before the email went out. It suggests a shorter delay only when at least 30 people reached the goal and at least 40% of them did so before the email was sent. Win-back flows are left out: there, reaching the goal says nothing about when to write. So are flows without a goal, emails timed against the end date, and emails that already go out very soon after the event. The optimizer never writes subject, copy or new-email suggestions.
+
+When you read one, check its evidence rows: they show the share, the number of people and the window. A timing change is offered as `put_live` only (no test). Whether the change helped is for `get_performance` to show later, and a before-and-after comparison is not proof.
+
+### The weekly digest
+
+RocketQ emails the owner a digest on Monday of what waits in the Inbox, what applied itself that week, what was rolled back and which tests ended without a winner. It sends nothing when there is nothing to say. You do not send it, schedule it or change it. Do not promise a person a digest; whether it reaches a given account is Unverified.
 
 ### Deciding a suggestion
 

@@ -14,7 +14,7 @@ There is a single skill, `rocketq`. The repository is private for now: installin
 - Never invent or hard-code the app name, public key (`rq_pub_...`), package URL or version; the installing prompt supplies them.
 - If the app has no email form, report and stop. Do not invent one.
 - Never enable an email or flow unless asked. Always preview before `confirm: true`. Never edit a published version. Use `plan_experiment` before any test.
-- Never change, or try to work around, an app's autonomy level, winner bar or unsubscribe limit. Only a signed-in person can, in the dashboard. Preview `decide_suggestion` and `undo_suggestion` before `confirm: true`.
+- Never change, or try to work around, an app's autonomy level, winner bar or unsubscribe limit. Only a signed-in person can, in the dashboard. Preview `decide_suggestion` and `undo_suggestion` before `confirm: true`. `suggest_change` only adds to the Inbox: never claim `strong` confidence, give every evidence row a source, and create the draft first for copy.
 - Use only the Liquid subset: `{{ variable | filter }}`, no tags, conditions or loops.
 - Never write a token or secret into code, commits or messages.
 

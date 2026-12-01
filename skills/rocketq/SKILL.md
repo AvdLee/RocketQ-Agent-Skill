@@ -1,6 +1,6 @@
 ---
 name: rocketq
-description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), building or reviewing an email sign-up form in SwiftUI or UIKit (keyboard type, content type, autocapitalization, focus, consent, double opt-in, accessibility, App Store privacy label), and operating RocketQ through its MCP server (reading performance, editing email copy through versions, publishing, flows and switches, parameters such as `{{ intro }}` and `{{ signature }}`, A/B tests with `plan_experiment`, the optimizer's suggestions and its autonomy level, writing copy, timing, Liquid).
+description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), building or reviewing an email sign-up form in SwiftUI or UIKit (keyboard type, content type, autocapitalization, focus, consent, double opt-in, accessibility, App Store privacy label), and operating RocketQ through its MCP server (reading performance, editing email copy through versions, publishing, flows and switches, parameters such as `{{ intro }}` and `{{ signature }}`, A/B tests with `plan_experiment`, the optimizer's suggestions, writing your own with `suggest_change`, its autonomy level, writing copy, timing, Liquid).
 ---
 
 # RocketQ
@@ -22,6 +22,8 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 - Do not write raw HTML for emails. Use the content fields, or `edit_document` for block emails.
 - Never try to change an app's autonomy level, bar or limits. There is no tool for it and only a signed-in person can do it in the dashboard. Do not look for a workaround. If asked, say so and say where.
 - Treat the optimizer's suggestions as proposals. Call `decide_suggestion` and `undo_suggestion` without `confirm` first, show the preview, wait for an explicit yes, then repeat with `confirm: true`.
+- Use `suggest_change` to put a proposal in the person's Inbox; it applies nothing. Never claim `strong` confidence (it is the optimizer's own measurement and the tool refuses it), give every evidence row a real source, and for copy create the draft with `create_version` first.
+- Do not retry or rephrase a `suggest_change` that was refused because the person held that change back (Not now or Never).
 - Put new copy live only after the person has seen its preview. Prefer a test when `plan_experiment` says the volume allows it.
 - Your own changes to an email hold back the optimizer's automatic changes on it for 7 days. Do not edit an email the optimizer is testing or just changed without checking `list_rollouts` and telling the person.
 - Use only the Liquid subset in `references/liquid.md`: `{{ variable | filter }}`, no tags, no conditions, no loops.
@@ -68,6 +70,14 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 2. Read `references/approval-and-autonomy.md` for the decision rules. Show each suggestion's why, its evidence source and what to expect.
 3. `decide_suggestion` without `confirm`, show the preview, get a yes for that suggestion and action, then repeat with `confirm: true`. `undo_suggestion` works the same way.
 4. Asked to change the level, the bar or a limit: refuse. Say that only a signed-in person can, in the dashboard under Settings, Self-learning.
+5. A running test's winner is put live by itself only on Auto-apply or Autopilot above the person's bar; otherwise the person uses "Put winner live" in the Inbox. `decide_suggestion` does not cover it, and whether an MCP route exists for a suggestion's test is Unverified. Do not invent one.
+6. Rollback undoes only changes that applied themselves, in the first 7 days, when unsubscribes pass the person's limit with at least 100 delivered. A change a person made is never reversed this way.
+
+### Suggest a change yourself
+1. Read the data first (`get_performance`, `get_email`, `list_suggestions`, `get_policy`). Read `references/approval-and-autonomy.md`.
+2. For copy, `create_version` first, then `lint_version` and `preview_email`. Pass the draft id as `versionId`.
+3. `suggest_change` with a title, one-sentence reason, what to expect including the risk, and 1 to 4 evidence rows each with a source. Confidence is `early` or `moderate`.
+4. Tell the person it waits in their Inbox and that they decide. One open suggestion per email and kind: if one already waits, say yours was not saved.
 
 ### Write or improve email copy
 1. Read `references/writing-copy.md` and `references/liquid.md`. Check `get_performance` and `list_parameters` first.
@@ -90,12 +100,12 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 | --- | --- |
 | Install the SDK, `configure`, `collect`, SPM versus Xcode project, Debug validation, common failures | `references/integrate-sdk.md` |
 | Email text field, validation, consent, double opt-in, accessibility, UIKit, App Store privacy label | `references/signup-form-ios.md` |
-| MCP tool map, safe edit loop, suggestions tools, flows and switches, parameters, A/B tests, performance | `references/mcp-tools.md` |
+| MCP tool map, safe edit loop, suggestion tools (`suggest_change`, `decide_suggestion`), flows and switches, parameters, A/B tests, performance | `references/mcp-tools.md` |
 | Subject, preview text, body, one call to action, voice, claims, links, what lint enforces | `references/writing-copy.md` |
 | When each flow's emails go out, delays, expiration anchors, `catchUp`, sensible limits | `references/lifecycle-timing.md` |
 | Choosing a metric, sample sizes, whether a test is worth running, reading a verdict | `references/metrics-and-tests.md` |
 | Liquid variables, filters, parameters, what is not supported | `references/liquid.md` |
-| The optimizer's suggestions, autonomy levels, who can change what, undo, "Not now" and "Never" | `references/approval-and-autonomy.md` |
+| The optimizer's suggestions, `suggest_change`, autonomy levels, winners, rollback, who can change what, undo, "Not now" and "Never" | `references/approval-and-autonomy.md` |
 | Machine-readable defaults: timing clamps, subject and preview guidance, minimum sample sizes, lint rules | `playbook.json` (schema: `playbook.schema.json`) |
 
 Read only the reference for the task. Look up only the section you need.
@@ -113,6 +123,7 @@ Read only the reference for the task. Look up only the section you need.
 - [ ] A test started only after `plan_experiment`.
 - [ ] The autonomy level was never changed or worked around; it is read with `get_policy`.
 - [ ] Suggestions were decided only after a preview and an explicit yes; new copy was not put live unseen.
+- [ ] Every `suggest_change` has confidence early or moderate, a source on each evidence row, and (for copy) a draft created first.
 - [ ] The subject and preview text are within `playbook.json` guidance, and the copy uses only the Liquid subset.
 - [ ] No secret in code, commits or output.
 - [ ] You stated what was verified and what was not.

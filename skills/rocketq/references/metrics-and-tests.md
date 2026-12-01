@@ -68,7 +68,16 @@ Compare windows before and after the change with `get_performance`. State: the d
 
 ## Optimizer suggestions
 
-A suggestion's evidence carries its own confidence label (`strong`, `moderate`, `early`) and its source. Read both. An `early` signal is a reason to look, not to act. See `references/approval-and-autonomy.md`.
+A suggestion's evidence carries its own confidence label (`strong`, `moderate`, `early`) and its source. Read both. An `early` signal is a reason to look, not to act. `strong` comes only from the optimizer's own measurement on the app's data; a suggestion an agent wrote is `early` or `moderate`. Never label your own suggestion `strong`. See `references/approval-and-autonomy.md`.
+
+When you write a suggestion with `suggest_change`, every evidence row needs a source: the tool or window the figure came from. A small sample is `early`. Use `plan_experiment` or `estimate_test_length` to say how long a test would take before you offer one.
+
+### A test the optimizer started
+
+- A challenger that is clearly better goes live by itself only on Auto-apply or Autopilot, when it beats today by at least the person's bar and nobody changed the email after the test began. Otherwise the person sees **Put winner live** in the Inbox. `decide_suggestion` does not cover it; see `references/approval-and-autonomy.md`.
+- If the challenger lost people to unsubscribes or complaints the test stops and the current version is back. A test that ends without a winner leaves the current version live.
+- After a change applied itself, unsubscribes are watched for 7 days. If they pass the person's limit and at least 100 emails were delivered since, the change is undone. A before-and-after comparison you make later still follows the rules above.
+
 
 ## Not verified
 

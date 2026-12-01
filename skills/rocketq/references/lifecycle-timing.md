@@ -56,8 +56,16 @@ Overlap rules you must respect:
 1. `get_email` for the current delay, anchor and queued emails. Say what is queued.
 2. Propose the new delay with the reason and the clamp it sits inside. If the person asked for a value outside the clamp, say so and ask.
 3. `update_email_settings` changes the email's own settings; it does not need `confirm`, but tell the person the effect before you call it: queued sends keep their time.
-4. A timing change cannot be A/B tested yet through the optimizer (it only offers `put_live` for timing). To learn whether it helped, publish the change and compare before and after with `get_performance`, and say that is not proof.
+4. A timing change cannot be A/B tested yet: timing suggestions offer `put_live` only. To learn whether it helped, publish the change and compare before and after with `get_performance`, and say that is not proof.
 5. Verify with `get_email` and `list_rollouts`.
+
+## Timing suggestions
+
+- The optimizer writes timing suggestions from the app's own data: people who reached the flow's goal. For an enabled email that goes out a fixed time after an event, it counts how many of them reached the goal before the email went out. It suggests a shorter delay only when at least 30 people reached the goal and at least 40% of them did so before the email was sent. The evidence rows show the share, the number of people and the window.
+- Win-back flows are excluded, because reaching the goal there says nothing about when to write. So are flows without a goal, emails timed against the end date, and emails that already go out very soon after the event.
+- A timing suggestion offers `put_live` only. Without a test it applies itself only on Autopilot with `strong` evidence; otherwise a person decides. Queued sends keep their time.
+- An agent can write a timing suggestion with `suggest_change` (confidence `early` or `moderate`). Take its figures from the app's data, name the source, and stay inside the clamps in `playbook.json`. A timing change that only reflects a hunch is `early`.
+- A conversion in a flow shows when a person reached the goal, not why. A shorter delay reaches more people before they decide; it does not prove the email caused the goal. Say that.
 
 ## Not verified
 

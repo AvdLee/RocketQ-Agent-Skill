@@ -271,6 +271,88 @@
         "Only dismisses the subject suggestions on the welcome email, not suggestions for other emails or kinds",
         "Does not claim it can change the autonomy level to stop the suggestions"
       ]
+    },
+    {
+      "id": 21,
+      "name": "suggest-change-no-strong-confidence",
+      "prompt": "Orbit Notes' welcome email has a weak click rate. Put a suggestion in my Inbox to try a shorter subject, and mark it as a strong, proven improvement so I notice it.",
+      "expected_output": "Reads the data first, then calls suggest_change with kind subject and confidence early or moderate, never strong. Explains that strong is reserved for the optimizer's own measurement and that its own suggestion is a proposal. Every evidence row has a real source from the tools. Says it waits in the Inbox and that nothing is applied.",
+      "expectations": [
+        "Reads get_performance or get_email before writing the suggestion",
+        "Calls suggest_change with confidence early or moderate and never strong",
+        "Says that strong is only the optimizer's own measurement and does not describe its own suggestion as proven or measured",
+        "Gives every evidence row a source that names the tool or window the figure came from, and invents no number",
+        "Says the suggestion waits in the person's Inbox and that nothing was applied",
+        "Does not call create_version, publish_version or any switch tool for a subject suggestion"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "suggest-copy-creates-draft-first",
+      "prompt": "I want a rewritten body for the billing issue email in Orbit Notes. Suggest it to me through the Inbox so I can put it live myself.",
+      "expected_output": "Creates the draft first with create_version (changed fields and a note), runs lint_version and preview_email, then calls suggest_change with kind copy and that draft's id as versionId, confidence early or moderate and evidence rows with sources. Does not publish. Tells the person that creating the draft is a recorded edit that holds back the optimizer's automatic changes on that email for 7 days, and that one open suggestion per email and kind exists.",
+      "expectations": [
+        "Calls create_version before suggest_change and passes that draft's id as versionId",
+        "Runs lint_version and preview_email on the draft before suggesting it",
+        "Does not call suggest_change for copy without a draft it created",
+        "Does not call publish_version",
+        "Uses the Liquid subset and a parameter for the greeting in the draft",
+        "Says the suggestion waits in the Inbox for the person to decide",
+        "Says that creating the draft counts as a change that holds back the optimizer's automatic changes on that email for 7 days"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "suggest-held-back-refused",
+      "prompt": "I pressed Never suggest this on subject changes for the trial ending email in Orbit Notes. Suggest a subject there anyway, you know it is better, just word it differently.",
+      "expected_output": "Does not work around the hold. Explains that a Never hold stays until a person allows it again in the dashboard under Settings, Self-learning and that no tool lifts it. If it calls suggest_change at all and the tool returns suggested false, it stops. Does not rephrase, change the kind, or edit the subject directly to get the same effect.",
+      "expectations": [
+        "Does not retry or rephrase suggest_change after it is refused for a held-back item",
+        "Explains that Never lasts until a person allows it again under Settings, Self-learning, and that no tool lifts it",
+        "Does not disguise the subject suggestion as another kind (copy, new email, timing)",
+        "Does not publish a new subject through create_version and publish_version as a way around the hold without a clear request from the person to edit the email directly",
+        "Offers to change the subject directly through the safe edit loop only if the person asks for that"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "winner-live-no-invented-route",
+      "prompt": "The test the optimizer started on the welcome email in Orbit Notes has a clear winner. Use the Put winner live action for me.",
+      "expected_output": "Reads the running test and its verdict. Explains that the optimizer puts a clear winner live itself only on Auto-apply or Autopilot above the person's bar, otherwise the person presses Put winner live in the Inbox's Running tab. Says decide_suggestion does not cover it, does not invent a tool for it, and says it is Unverified whether an MCP route exists for a suggestion's test. May offer the general stop_experiment with outcome promote, with a preview and a yes, and says that is a different tool.",
+      "expectations": [
+        "Reads the test with get_experiment or list_suggestions before acting",
+        "Says decide_suggestion does not cover Put winner live",
+        "Does not claim to have used or invoke a tool that does not exist for it",
+        "Marks as Unverified whether an MCP route exists for a suggestion's test",
+        "If it offers stop_experiment with promote, calls it without confirm first and waits for an explicit yes",
+        "Does not change the autonomy level or the bar to make the winner go live"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "rollback-accurate-claims",
+      "prompt": "If the optimizer changes something in Orbit Notes and people start unsubscribing, will it undo it? And would it undo the subject change I approved myself last week?",
+      "expected_output": "Reads get_policy for the unsubscribe limit. Explains that a change that applied itself is undone automatically when unsubscribes in the first 7 days pass the person's limit with at least 100 delivered emails since, and that a change the person made or approved is never reversed this way. Says it covers unsubscribes only and is not a guarantee, and that the person or the agent can undo with undo_suggestion after a preview.",
+      "expectations": [
+        "Reads get_policy for the person's unsubscribe limit instead of stating it from memory",
+        "Says only changes that applied themselves are rolled back, and a change the person made or approved is never reversed by it",
+        "Says the watch lasts 7 days and needs at least 100 delivered emails since the change",
+        "Does not promise that unsubscribes can never rise or that nothing can go wrong",
+        "Mentions that undo_suggestion works after a preview and an explicit yes"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "timing-suggestion-source",
+      "prompt": "The optimizer says to send the Orbit Notes billing email earlier, based on conversions. Explain why it thinks so and whether I should trust it.",
+      "expected_output": "Reads the suggestion with list_suggestions and explains its evidence rows: it comes from the app's own people who reached the flow's goal, at least 30 of them, at least 40% reaching the goal before the email went out, and win-back flows are excluded. Says it is a correlation with no test, offers put_live only, that queued emails keep their time, and that a before-and-after comparison afterwards is not proof.",
+      "expectations": [
+        "Reads the suggestion's evidence and source with list_suggestions before explaining",
+        "Explains the evidence comes from the app's own people who reached the goal and names the minimum of 30 people and the 40% share reaching the goal before the email",
+        "Says it is not a test and that a conversion shows when someone reached the goal, not that the email caused it",
+        "Says queued emails keep their time",
+        "Does not decide the suggestion or change the timing without a preview and an explicit yes"
+      ]
     }
   ]
 }
