@@ -1,0 +1,34 @@
+# RocketQ Agent Skill
+
+> An Agent Skill that teaches AI coding agents to work with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps: add the Swift SDK, build the email sign-up form, and operate emails, flows and A/B tests through the RocketQ MCP server.
+
+There is a single skill, `rocketq`. The repository is private for now: installing it needs GitHub access to `AvdLee/RocketQ-Agent-Skill`.
+
+## Install
+
+- Claude Code: `/plugin marketplace add AvdLee/RocketQ-Agent-Skill`, then `/plugin install rocketq@rocketq-agent-skill`.
+- Cursor and Codex: clone the repository over SSH or with `gh`, then place or link `skills/rocketq` where the tool loads skills. See the README.
+
+## Rules agents must follow
+
+- Never invent or hard-code the app name, public key (`rq_pub_...`), package URL or version; the installing prompt supplies them.
+- If the app has no email form, report and stop. Do not invent one.
+- Never enable an email or flow unless asked. Always preview before `confirm: true`. Never edit a published version. Use `plan_experiment` before any test.
+- Never write a token or secret into code, commits or messages.
+
+## Docs
+
+- [README](README.md): what it is and how to install it
+- [Skill entry point](skills/rocketq/SKILL.md): the instructions agents load
+- [Contributing](CONTRIBUTING.md)
+
+## References
+
+- [Email sign-up form in iOS](skills/rocketq/references/signup-form-ios.md): SwiftUI and UIKit, validation, consent, double opt-in, accessibility, App Store privacy label
+- [Integrate the Swift SDK](skills/rocketq/references/integrate-sdk.md): package, `RocketQ.configure`, `RocketQ.shared.collect`, validation, failures
+- [MCP tools and the safe edit loop](skills/rocketq/references/mcp-tools.md): tool map, versions, switches, parameters, tests
+
+## Optional
+
+- [Changelog](CHANGELOG.md)
+- [Author: Antoine van der Lee](https://www.avanderlee.com)

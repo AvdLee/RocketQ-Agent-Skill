@@ -1,0 +1,3 @@
+interface:
+  display_name: "RocketQ"
+  short_description: "Add the RocketQ SDK, build the email form, edit emails safely."

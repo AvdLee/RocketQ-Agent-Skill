@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/refs/heads/main/marketplace/marketplace.schema.json",
+  "name": "rocketq-agent-skill",
+  "version": "0.1.0",
+  "owner": {
+    "name": "Antoine van der Lee",
+    "email": "contact@avanderlee.com"
+  },
+  "metadata": {
+    "description": "Agent skill for RocketQ: SDK integration, the iOS email sign-up form, and the MCP edit loop."
+  },
+  "plugins": [
+    {
+      "name": "rocketq",
+      "description": "Add the RocketQ SDK to an iOS app, build the email sign-up form, and edit emails, flows and tests through the MCP server.",
+      "repository": "https://github.com/AvdLee/RocketQ-Agent-Skill",
+      "version": "0.1.0",
+      "author": {
+        "name": "Antoine van der Lee",
+        "email": "contact@avanderlee.com"
+      },
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "rocketq",
+        "revenuecat",
+        "lifecycle-email",
+        "ios",
+        "swift",
+        "email-signup",
+        "mcp"
+      ],
+      "tags": [
+        "rocketq",
+        "revenuecat",
+        "lifecycle-email",
+        "ios",
+        "swift",
+        "email-signup",
+        "mcp"
+      ],
+      "source": "./"
+    }
+  ]
+}
