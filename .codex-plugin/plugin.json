@@ -1,6 +1,6 @@
 {
   "name": "rocketq",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lifecycle email for iOS apps with RocketQ: add the Swift SDK, build the email sign-up form, and operate emails, flows and A/B tests through the MCP server.",
   "author": {
     "name": "Antoine van der Lee",
