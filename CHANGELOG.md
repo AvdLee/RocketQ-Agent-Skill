@@ -4,6 +4,9 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+- Sign-up form guidance no longer recommends removing an optional field (such as a first name) that an existing form already has. Improving a form never adds fields. The skill may mention that dropping the field could raise conversion, as a trade-off for the owner.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

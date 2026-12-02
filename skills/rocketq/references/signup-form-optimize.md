@@ -48,7 +48,7 @@ Check each row against the code. The right column says where the rule and its Ap
 | --- | --- | --- |
 | Timing and placement | Asked after a first moment of value; not on first launch, not on the paywall or in the purchase flow. On a Mac, not a blocking sheet. | `signup-form-rules.md`, "Where and when to ask"; `signup-form-macos.md`, "Where to put the form" |
 | Skippable, never gating | A "Not now" of equal weight; no feature, purchase or screen waits for the address; a skipped form is not asked again on every launch | `signup-form-rules.md`, "Where and when to ask" |
-| Only the address | No name, password or other fields next to it | same |
+| Fields | The address is the only required field. An optional field the app already has (for example a first name) stays: do not remove it. Do not add fields; a password never belongs here | same |
 | Text field configuration | Email keyboard and content type, no autocapitalization, no autocorrect, a return key label that matches what return does, focus controlled | the framework file, "The text field modifiers" or "The text field" |
 | Visible label | A label next to the field, not only a placeholder | `signup-form-rules.md`, "Accessibility" |
 | Validation | Trimmed; lenient shape check; no strict pattern; no domain lookup; typed text kept after any error; a network failure is not a validation failure | `signup-form-rules.md`, "Validation" |

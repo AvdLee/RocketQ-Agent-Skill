@@ -16,7 +16,7 @@ Verification marks used below:
 - Never gate the app, a feature, or a purchase on the address. App Review Guideline 5.1.1(v) says apps may not require users to enter personal information to function unless it is directly relevant to the core functionality (**Verified**). A marketing or lifecycle email list is not core functionality.
 - Do not ask on the paywall or inside the purchase flow. A form there competes with the purchase.
 - If the person skips, remember it and do not ask on every launch. Asking again once, at a later value moment, is reasonable. Keep a way to sign up later (settings or an "About" screen).
-- Ask for the address only. No name, no password, no extra fields. Every field lowers completion.
+- When building a new form, ask for the address only. No name, no password, no extra fields: every field lowers completion. When improving an existing form, leave optional fields it already has (such as a first name) in place and do not recommend removing them. You may mention, as a possible conversion gain the owner can weigh against what the field is used for, that dropping it could raise completion. Never add fields.
 - A text field is the right control here, because an address cannot be picked from a list. HIG says to present a text field only when necessary (**Verified**), so do not add more of them.
 
 ## Validation: lenient, never a gate
