@@ -4,6 +4,21 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- macOS support in the sign-up form guidance: `references/signup-form-macos.md` (sheets, Return and Escape, sandbox network entitlement, text size) and AppKit and SwiftUI-on-Mac code, with Apple API claims marked Verified or Unverified.
+- GitHub funding file.
+- Eval 11: an existing form is improved in place and RocketQ is called from its existing submit.
+
+### Changed
+- Sign-up form guidance now starts from the app's existing form. New `references/signup-form-optimize.md` (find, audit, minimal changes, call RocketQ from the existing submit) and `references/signup-form-create.md` (only when the app has none and the person asked, then run the same audit). The iOS checklist moved into the audit table.
+- The sign-up form references are split by framework instead of by platform: `signup-form-rules.md` (rules for every platform), `signup-form-swiftui.md` (one sample for iOS and macOS), `signup-form-uikit.md`, `signup-form-appkit.md`, and `signup-form-macos.md` (Mac specifics). `signup-form-ios.md` is gone. An agent reads only the files for the app's framework.
+- `references/mcp-tools.md` is now `references/operate-mcp.md`. The tool tables and step lists are gone, because the MCP server already supplies tool names, arguments and descriptions. The file keeps only behaviour the tool descriptions do not cover.
+- `SKILL.md`: shorter description, one condensed checklist, and a note that tool details come from the connected server.
+- README: added a "Get started" section that points to the onboarding prompt for first setup and lists example prompts for improving emails, tests and the sign-up form afterwards.
+- README: removed the private-repository notice, the Evals section and the external Agent Skills link; the MCP setup is a numbered list that links to the dashboard.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added
@@ -14,5 +29,6 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 - `evals/evals.json` with ten cases covering the safety rules.
 - Plugin manifests for Claude Code, Cursor and Codex, a portable `plugin.json`, `llms.txt`, and a Release workflow.
 
-[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/0.1.0...HEAD
-[0.1.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/releases/tag/0.1.0
+[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/v0.1.0...0.2.0
+[0.1.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/releases/tag/v0.1.0

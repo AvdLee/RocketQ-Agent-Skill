@@ -15,7 +15,7 @@ Read [AGENTS.md](AGENTS.md) first. It lists the hard rules (no secrets, no real 
 1. Branch from `main` and keep the change focused.
 2. Edit the reference that owns the topic. Update `SKILL.md` only if a rule, workflow or router entry changes.
 3. If you change a claim about an Apple API, check Apple's documentation and update its **Verified** or **Unverified** mark. Add what you could not check to the "Not verified" list.
-4. If you change a tool name, an argument or a safety rule, check it against the RocketQ MCP server's tool list and keep `SKILL.md` and `mcp-tools.md` consistent.
+4. If you change a tool name, an argument or a safety rule, check it against the RocketQ MCP server's tool list and keep `SKILL.md` and `operate-mcp.md` consistent.
 5. Add or update an eval when you add or change a safety rule.
 6. Validate the JSON files:
 

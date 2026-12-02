@@ -1,6 +1,6 @@
 ---
 name: rocketq
-description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), building or reviewing an email sign-up form in SwiftUI or UIKit (keyboard type, content type, autocapitalization, focus, consent, double opt-in, accessibility, App Store privacy label), and operating RocketQ through its MCP server (reading performance, editing email copy through versions, publishing, flows and switches, parameters such as `{{ intro }}` and `{{ signature }}`, A/B tests with `plan_experiment`).
+description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), finding and improving an existing email sign-up form, or building one on request, on iOS or macOS (SwiftUI, UIKit, AppKit, consent, double opt-in, accessibility, App Store privacy label), and operating RocketQ through its MCP server (email copy and versions, publishing, flows and switches, parameters, A/B tests, performance).
 ---
 
 # RocketQ
@@ -28,19 +28,18 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 ### Add the SDK to an iOS app
 1. Confirm you have the app name, public key, package URL and version from the prompt. Confirm the app already uses RevenueCat.
 2. Read `references/integrate-sdk.md`. Install the package, add `RocketQ.configure(...)` once right after `Purchases.configure(...)`.
-3. Find the existing email form and call `RocketQ.shared.collect(email:consentText:)` after submit, replacing any `setEmail` call.
+3. Find the existing email form with `references/signup-form-optimize.md` and call `RocketQ.shared.collect(email:consentText:)` from its existing submit, replacing any `setEmail` call. Fix only what that call needs (not blocking, consent line passed); list other findings for the person.
 4. No form found: stop and report. Do not create one.
 5. Build in Debug. Report what you verified.
 
-### Build or review an email sign-up form
-1. Read `references/signup-form-ios.md`.
-2. Use the five text-field modifiers: `.keyboardType(.emailAddress)`, `.textContentType(.emailAddress)`, `.textInputAutocapitalization(.never)`, `.autocorrectionDisabled()`, `.submitLabel(...)`, with `@FocusState` for focus.
-3. Validate leniently, keep typed text on errors, never block the app, show a consent line and a privacy link, show a "check your inbox" state.
-4. Check accessibility (label, Dynamic Type, VoiceOver) and remind the person to update the App Store privacy label.
-5. Only the person decides to add a form to an app that has none.
+### Improve or add an email sign-up form
+1. Start with `references/signup-form-optimize.md`: look for an existing form first. If one exists, improve it in place. Do not build a second one.
+2. No form and the person asked for one: read `references/signup-form-create.md`, then run the audit from the optimize file on what you wrote. No form and nobody asked: report and stop.
+3. Identify the framework (SwiftUI, UIKit or AppKit) and read only that file: `references/signup-form-swiftui.md`, `signup-form-uikit.md` or `signup-form-appkit.md`. The shared rules are in `signup-form-rules.md`; read `signup-form-macos.md` too for a Mac target. On iOS the field has the five text-field modifiers: `.keyboardType(.emailAddress)`, `.textContentType(.emailAddress)`, `.textInputAutocapitalization(.never)`, `.autocorrectionDisabled()`, `.submitLabel(...)`, with `@FocusState` for focus (SwiftUI; UIKit has the equivalents). On macOS only `.textContentType(.emailAddress)` and `.autocorrectionDisabled()` apply.
+4. Apply fixes when the person asked to improve the form. Otherwise report them. Remind the person to update the App Store privacy label.
 
 ### Change email copy
-1. Read `references/mcp-tools.md`. `get_email`, `get_version` for the live copy.
+1. `get_email`, `get_version` for the live copy.
 2. `create_version` with only the changed fields and a note. Use parameters for shared words.
 3. `lint_version`, `preview_email`, `diff_versions`. Show the person.
 4. `publish_version` without `confirm`, show the preview, get a yes, repeat with `confirm: true`.
@@ -49,7 +48,7 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 ### Switch an email or flow on or off
 1. Read the state: `get_overview`, `list_flows`, `list_emails`.
 2. Only act on an explicit request naming the email or flow. If vague, ask which.
-3. Explain that turning on affects only people who enter the flow afterwards and that both the email switch and the flow switch must be on.
+3. Explain that turning on affects only people who enter the flow afterwards and that both switches must be on.
 4. `set_email_enabled` or `set_flow` without `confirm`, show the preview, get a yes, then `confirm: true`.
 
 ### Run an A/B test
@@ -59,30 +58,29 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 4. Preview, get a yes, then `start_experiment` with `confirm: true`. End it with `stop_experiment`, again preview first.
 
 ### Read how emails perform
-1. `get_overview`, then `get_performance` for the window. Rates are of delivered email.
-2. Judge on clicks and conversions. Unsubscribes and complaints are limits. Opens are unreliable.
-3. Say "not enough data" when the lift range is wide or sends are few.
+`get_overview`, then `get_performance`. Judge on clicks and conversions, treat unsubscribes and complaints as limits, and say "not enough data" when sends are few or the lift range is wide.
 
 ## Topic Router
 
 | Topic | Read |
 | --- | --- |
 | Install the SDK, `configure`, `collect`, SPM versus Xcode project, Debug validation, common failures | `references/integrate-sdk.md` |
-| Email text field, validation, consent, double opt-in, accessibility, UIKit, App Store privacy label | `references/signup-form-ios.md` |
-| MCP tool map, safe edit loop, flows and switches, parameters, A/B tests, performance | `references/mcp-tools.md` |
+| An email form may already exist: find it, audit it, improve it, call RocketQ from it | `references/signup-form-optimize.md` |
+| The person asked for a new form and the app has none | `references/signup-form-create.md` |
+| Rules for every platform: timing, validation, consent, double opt-in, accessibility, App Store privacy label | `references/signup-form-rules.md` |
+| Form code in SwiftUI (iOS and macOS), UIKit, or AppKit | `references/signup-form-swiftui.md`, `signup-form-uikit.md`, `signup-form-appkit.md` |
+| Mac specifics: sheets, Return and Escape, sandbox network entitlement, text size | `references/signup-form-macos.md` |
+| MCP behaviour: queued sends, the two switches, parameters, test planning, token and error handling | `references/operate-mcp.md` |
 
 Read only the reference for the task. Look up only the section you need.
+
+Tool names, arguments and descriptions come from the connected MCP server; this skill does not list them. If a tool named here is missing, the token is read-only or the server changed. Say so instead of working around it.
 
 ## Correctness Checklist
 
 - [ ] No hard-coded key, URL or version: all came from the prompt.
-- [ ] `RocketQ.configure` is called once, right after `Purchases.configure`.
-- [ ] `collect` replaces `setEmail`, is called only after the customer submits, and passes the consent line shown next to the field.
-- [ ] No form invented. The app still works if the person skips the address.
-- [ ] The field has the five text-field modifiers; validation is lenient; consent and privacy link are visible.
-- [ ] Copy changes are new versions, linted and previewed before publish.
-- [ ] Every `confirm: true` followed a preview and an explicit yes.
-- [ ] Nothing was switched on unprompted.
-- [ ] A test started only after `plan_experiment`.
-- [ ] No secret in code, commits or output.
-- [ ] You stated what was verified and what was not.
+- [ ] `RocketQ.configure` is called once, right after `Purchases.configure`; `collect` replaces `setEmail`, runs only after submit, and passes the consent line shown next to the field.
+- [ ] An existing form was looked for first and improved in place; no form invented, no second form. The app works if the person skips the address.
+- [ ] On iOS the field has the five text-field modifiers (on macOS, the ones that apply); validation is lenient; consent and privacy link are visible.
+- [ ] Every `confirm: true` followed a preview and an explicit yes; copy changes are new, linted and previewed versions; nothing was switched on unprompted; a test started only after `plan_experiment`.
+- [ ] No secret in code, commits or output, and you stated what was verified and what was not.

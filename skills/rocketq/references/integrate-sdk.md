@@ -31,6 +31,8 @@ The public key is designed to ship inside the app, so it is not a secret, but st
 4. **Stop if there is no email form** (see the stop rule).
 5. **Build in Debug** and confirm it compiles. Change nothing else.
 
+Finding the form and deciding what to change in it is covered by `signup-form-optimize.md`; step 3 is its step 4.
+
 ### Configure
 
 ```swift
@@ -59,9 +61,9 @@ RocketQ.configure(
 RocketQ.shared.collect(email: email, consentText: "<the consent line shown next to the field>")
 ```
 
-- Find where the app asks for an email address: a sign-up, onboarding or newsletter form. Search for `emailAddress`, `TextField` with email, `UITextField` with `.emailAddress`, and `setEmail`.
+- Find where the app asks for an email address with the search in `signup-form-optimize.md` (a sign-up, onboarding, newsletter or waitlist form). Call `collect` from that form's existing submit; do not add a second path.
 - Call `collect` only after the customer has submitted the form and the address is non-empty.
-- Pass `consentText` as the exact line shown next to the field. If the form shows no consent line, add one (see `signup-form-ios.md`) and pass the same string.
+- Pass `consentText` as the exact line shown next to the field. If the form shows no consent line, add one (see "Consent line" in `signup-form-rules.md`) and pass the same string.
 - If the app already calls `Purchases.shared.attribution.setEmail`, **replace** that call. `collect(email:)` does it too. Two calls are redundant.
 - Keep the call non-blocking. The customer must be able to continue if it fails.
 
@@ -72,7 +74,7 @@ If the app has no email form, **do not invent one**. Stop and report:
 - that steps 1 and 2 (package and `configure`) are done, if you did them;
 - that no place in the app collects an email address;
 - where you looked (files and symbols searched);
-- that the person can ask for a form, and that `signup-form-ios.md` describes one.
+- that the person can ask for a form, and that `signup-form-create.md` describes how one is built.
 
 Do not add a form, a screen, or a field on your own, even if it seems small. A form changes the app's design, its App Store privacy answers and its review risk. The person decides.
 

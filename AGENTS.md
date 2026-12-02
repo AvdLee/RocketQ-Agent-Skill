@@ -6,8 +6,8 @@ Rules for anyone (human or agent) changing this repository.
 
 The skill covers three jobs: integrating the RocketQ Swift SDK, building an email sign-up form in an iOS app, and operating RocketQ through its MCP server. Content that does not serve one of them does not belong here.
 
-- `references/signup-form-ios.md` is vendor-neutral. RocketQ appears only in its last section.
-- `references/integrate-sdk.md` and `references/mcp-tools.md` are RocketQ-specific.
+- The `references/signup-form-*.md` files are vendor-neutral. RocketQ appears only in the last section of `signup-form-optimize.md`.
+- `references/integrate-sdk.md` and `references/operate-mcp.md` are RocketQ-specific.
 - `SKILL.md` stays short and operational: rules, workflows, router, checklist. Depth goes in references.
 
 ## Hard rules
@@ -17,17 +17,17 @@ The skill covers three jobs: integrating the RocketQ Swift SDK, building an emai
 3. **No real app names.** Do not name any customer's or the author's app anywhere: skill, references, evals, README, commits. Use generic wording or an obviously invented name in evals.
 4. **No internal infrastructure.** No hosting provider names, cloud account ids, database or bucket names, internal repository paths, internal file names, or deployment details. Describe behaviour as the user sees it.
 5. **No learned numbers.** Do not publish tuned limits, thresholds or statistics measured from RocketQ's network or customers. Describe the rule, not the number. Numbers that are part of a public API contract (for example a documented minimum) are fine when the tool schema states them.
-6. **Source of truth for tools and steps.** `references/mcp-tools.md` follows the RocketQ MCP server's tool list and instructions. `references/integrate-sdk.md` follows the setup prompt that RocketQ shows during onboarding. When either changes, update the reference and bump the version.
+6. **Source of truth for tools and steps.** `references/operate-mcp.md` describes behaviour the RocketQ MCP server's tool descriptions do not cover. It does not list tools; the server does. Tool names mentioned in `SKILL.md` and `operate-mcp.md` must exist on the server. `references/integrate-sdk.md` follows the setup prompt that RocketQ shows during onboarding. When either changes, update the reference and bump the version.
 
 ## Content guidelines
 
 - Plain, concrete prose. No filler, no hype, no marketing language.
 - "Always" and "never" only for correctness and safety (confirmation, secrets, stop rules). Use "consider" or "prefer" for taste.
-- Every Apple API claim in `signup-form-ios.md` is marked **Verified** (checked against Apple's documentation) or **Unverified**. Check the page before changing a claim, and keep the "Not verified" list current.
+- Every Apple API claim in the `signup-form-*.md` files is marked **Verified** (checked against Apple's documentation) or **Unverified**. Check the page before changing a claim, and keep the "Not verified" list current.
 - Mark deprecation and minimum OS versions only when you checked them.
 - Code samples compile in principle: real API names, complete enough to paste. No pseudocode unless labelled.
-- Tool names in `mcp-tools.md` match the server exactly. Do not describe a tool that does not exist.
-- Safety rules in `SKILL.md` and `mcp-tools.md` must stay in sync: preview before confirm, no unprompted enabling, new versions instead of editing published ones, `plan_experiment` before tests, stop when there is no email form.
+- Do not restate what the MCP server already supplies (tool lists, arguments, descriptions). Mention a tool by name only when the rule needs it, and only if it exists.
+- Safety rules in `SKILL.md` and `operate-mcp.md` must stay in sync: preview before confirm, no unprompted enabling, new versions instead of editing published ones, `plan_experiment` before tests, an existing email form is improved, never duplicated, and a form is created only when asked, and stop when there is no email form.
 
 ## Evals
 
