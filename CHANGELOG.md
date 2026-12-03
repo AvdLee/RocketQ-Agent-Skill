@@ -4,6 +4,9 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+- Legal detail moved out of the README into `NOTICE.md`. The README only links to it, to `SECURITY.md` and to the license.
+
 ## [0.2.1] - 2026-12-03
 
 ### Added

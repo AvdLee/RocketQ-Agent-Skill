@@ -98,17 +98,10 @@ The operating part of the skill needs the RocketQ MCP server.
 
 The token is a secret: never put it in this repository or in app code. Use a `read` token unless you want the agent to make changes.
 
-## Security
-
-To report a problem with this skill, see [SECURITY.md](SECURITY.md).
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Releases follow [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Security reports go through [SECURITY.md](SECURITY.md).
 
-## Legal
+## License
 
-- **License.** MIT. See [LICENSE](LICENSE). Copyright SwiftLee B.V. The license covers this skill only. The RocketQ service and Swift SDK are governed by their own [terms](https://rocketq.app/terms) and [privacy policy](https://rocketq.app/privacy).
-- **Trademarks.** This project is not affiliated with, endorsed by or sponsored by RevenueCat, Apple, Anthropic, Cursor or OpenAI. RevenueCat, Apple, App Store, iOS, macOS, Xcode, Swift, SwiftUI, Claude, Cursor, Codex and other names are trademarks of their owners, used here only to describe what the skill works with.
-- **Not legal advice.** The sign-up form guidance (consent, double opt-in, unsubscribe, the App Store privacy label) describes general practice. Rules such as GDPR, ePrivacy, CAN-SPAM and the App Review Guidelines depend on where your customers live and on what your app does. Check them with your own advisor.
-- **No warranty.** The skill is provided as is, as the license says. An agent can make mistakes. Review the changes it makes to your app and to your emails before you ship or publish them.
+MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

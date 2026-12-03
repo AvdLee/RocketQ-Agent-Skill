@@ -20,7 +20,7 @@ The skill covers three jobs: integrating the RocketQ Swift SDK, building an emai
 6. **Source of truth for tools and steps.** `references/operate-mcp.md` describes behaviour the RocketQ MCP server's tool descriptions do not cover. It does not list tools; the server does. Tool names mentioned in `SKILL.md` and `operate-mcp.md` must exist on the server. `references/integrate-sdk.md` follows the setup prompt that RocketQ shows during onboarding. When either changes, update the reference and bump the version.
 
 7. **Tool scope.** Name and describe only tools that a `read` or `write` MCP token gets, and only the ones a rule needs. If you are not sure a tool belongs to those two, leave it out. `scripts/check-repo.py` scans for terms that must not appear; do not weaken it.
-8. **Copyright.** The license holder is SwiftLee B.V. Keep README's Legal section (trademark notice, no legal advice, no warranty) and the licence text intact.
+8. **Copyright.** The license holder is SwiftLee B.V. Keep `NOTICE.md` (license scope, trademark notice, no legal advice) and the license text intact. Keep the README short and link to those files instead of repeating them.
 
 ## Content guidelines
 
