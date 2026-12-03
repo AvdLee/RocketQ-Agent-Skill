@@ -1,0 +1,24 @@
+name: Content correction
+description: A claim, code sample or tool name in the skill is wrong or out of date.
+labels: ["content"]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: File and section
+      placeholder: "skills/rocketq/references/signup-form-swiftui.md, The text field modifiers"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to Apple documentation, or name the RocketQ MCP tool that shows the difference.
+    validations:
+      required: true

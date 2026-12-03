@@ -1,0 +1,39 @@
+{
+  "name": "rocketq",
+  "version": "1.0.0",
+  "description": "Lifecycle email for iOS apps with RocketQ: add the Swift SDK, build the email sign-up form, and operate emails, flows and A/B tests through the MCP server.",
+  "author": {
+    "name": "Antoine van der Lee",
+    "email": "contact@avanderlee.com",
+    "url": "https://www.avanderlee.com"
+  },
+  "homepage": "https://github.com/AvdLee/RocketQ-Agent-Skill",
+  "repository": "https://github.com/AvdLee/RocketQ-Agent-Skill",
+  "license": "MIT",
+  "keywords": [
+    "rocketq",
+    "revenuecat",
+    "lifecycle-email",
+    "ios",
+    "swift",
+    "swiftui",
+    "email-signup",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "RocketQ",
+    "shortDescription": "Lifecycle email for iOS apps",
+    "longDescription": "Add the RocketQ Swift SDK, build the email sign-up form, and edit emails, flows and A/B tests safely through the RocketQ MCP server.",
+    "developerName": "Antoine van der Lee",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/AvdLee/RocketQ-Agent-Skill",
+    "defaultPrompt": [
+      "Add the RocketQ SDK to my app.",
+      "Add an email sign-up form to my onboarding.",
+      "Show how my lifecycle emails perform."
+    ],
+    "privacyPolicyURL": "https://rocketq.app/privacy",
+    "termsOfServiceURL": "https://rocketq.app/terms"
+  }
+}

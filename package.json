@@ -1,0 +1,15 @@
+{
+  "name": "rocketq-agent-skill",
+  "private": true,
+  "description": "Agent skill for RocketQ: SDK integration, the iOS email sign-up form, and the MCP edit loop.",
+  "license": "MIT",
+  "repository": "github:AvdLee/RocketQ-Agent-Skill",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./skills/rocketq"
+    ]
+  }
+}
