@@ -39,3 +39,7 @@ The skill covers three jobs: integrating the RocketQ Swift SDK, building an emai
 ## Versioning
 
 Manifests and `CHANGELOG.md` carry the version. The Release workflow bumps the manifests; update `CHANGELOG.md` before running it.
+
+## README banner
+
+`README.md` shows `.github/banner/banner-light.png` and `banner-dark.png`, picked by `prefers-color-scheme`. Only the rendered PNGs live in this repository. The source (HTML, font, screenshots) and the render script live in the RocketQ repository, normally checked out next to this one at `../RocketQ`. If it exists and the banner needs to change, edit `../RocketQ/scripts/readme-banner/banner.html` and run `../RocketQ/scripts/readme-banner/render.sh skill`. If it does not exist, ask the user for the checkout instead of recreating the banner by hand.

@@ -1,3 +1,9 @@
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset=".github/banner/banner-dark.png">
+	<source media="(prefers-color-scheme: light)" srcset=".github/banner/banner-light.png">
+	<img alt="RocketQ Agent Skill: set up RocketQ with your coding agent. Add the SDK, improve your sign-up form and run RocketQ through MCP." src=".github/banner/banner-light.png">
+</picture>
+
 # RocketQ Agent Skill
 
 An Agent Skill for [RocketQ](https://rocketq.app), which turns RevenueCat webhooks into lifecycle email (trial reminders, cancellation follow-ups, billing-issue recovery, win-back) for iOS apps.
