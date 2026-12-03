@@ -31,7 +31,7 @@ The public key is designed to ship inside the app, so it is not a secret, but st
 4. **Stop if there is no email form** (see the stop rule).
 5. **Build in Debug** and confirm it compiles. Change nothing else.
 
-Finding the form and deciding what to change in it is covered by `signup-form-optimize.md`; step 3 is its step 4.
+Finding the form and deciding what to change in it is covered by `signup-form-optimize.md`; step 3 is its step 5.
 
 ### Configure
 
