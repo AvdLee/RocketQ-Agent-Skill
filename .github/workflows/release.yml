@@ -4,23 +4,29 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release (e.g. 0.2.0)"
+        description: "Version to release (e.g. 0.2.1). CHANGELOG.md must already have a heading for it."
         required: true
         type: string
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     env:
       VERSION: ${{ inputs.version }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
           fetch-depth: 0
@@ -32,7 +38,7 @@ jobs:
           set -euo pipefail
 
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Error: Invalid version '$VERSION'. Expected format like 0.2.0."
+            echo "Error: Invalid version '$VERSION'. Expected format like 0.2.1."
             exit 1
           fi
 
@@ -49,24 +55,25 @@ jobs:
         run: |
           set -euo pipefail
 
-          latest_tag="$(git tag -l '[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)"
+          latest_tag="$(git tag -l '[0-9]*.[0-9]*.[0-9]*' 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)"
           if [[ -z "$latest_tag" ]]; then
             echo "No existing semver tags found. Proceeding with $VERSION."
             exit 0
           fi
 
-          latest_version="$latest_tag"
-
-          if [[ "$VERSION" == "$latest_version" ]]; then
-            echo "Error: Version $VERSION equals latest released version $latest_version. Use a higher version."
+          if [[ "$VERSION" == "$latest_tag" ]]; then
+            echo "Error: Version $VERSION equals latest released version $latest_tag. Use a higher version."
             exit 1
           fi
 
-          greatest="$(printf '%s\n%s\n' "$latest_version" "$VERSION" | sort -V | tail -n 1)"
+          greatest="$(printf '%s\n%s\n' "$latest_tag" "$VERSION" | sort -V | tail -n 1)"
           if [[ "$greatest" != "$VERSION" ]]; then
-            echo "Error: Version $VERSION must be higher than latest released version $latest_version."
+            echo "Error: Version $VERSION must be higher than latest released version $latest_tag."
             exit 1
           fi
+
+      - name: Check the repository and the CHANGELOG entry
+        run: python3 scripts/check-repo.py --release "$VERSION"
 
       - name: Bump manifest versions
         run: |
@@ -84,10 +91,6 @@ jobs:
 
           sed -i -E "s/^version: \".*\"$/version: \"$VERSION\"/" agents/openai.yaml
 
-      - name: Bump marketplace.json versions
-        run: |
-          set -euo pipefail
-
           jq --arg v "$VERSION" '.version = $v | .plugins[0].version = $v' .claude-plugin/marketplace.json > .claude-plugin/marketplace.json.tmp
           if [ -s .claude-plugin/marketplace.json.tmp ]; then
             mv .claude-plugin/marketplace.json.tmp .claude-plugin/marketplace.json
@@ -96,13 +99,17 @@ jobs:
             exit 1
           fi
 
+      - name: Verify the bumped versions
+        run: python3 scripts/check-repo.py --release "$VERSION"
+
       - name: Commit and push version bump
+        id: bump
         run: |
           set -euo pipefail
 
           version_files="plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .cursor-plugin/plugin.json agents/openai.yaml"
           if git diff --quiet $version_files; then
-            echo "No changes detected — version files already at $VERSION. Skipping commit."
+            echo "No changes detected: version files already at $VERSION. Skipping commit."
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -110,9 +117,11 @@ jobs:
             git commit -m "Bump version to $VERSION"
             git push
           fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create tag and GitHub release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ inputs.version }}
+          target_commitish: ${{ steps.bump.outputs.sha }}
           generate_release_notes: true

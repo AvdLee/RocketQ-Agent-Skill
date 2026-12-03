@@ -63,7 +63,7 @@ Clone the repository and place it where Cursor loads local plugins:
 git clone https://github.com/AvdLee/RocketQ-Agent-Skill.git ~/.cursor/plugins/local/rocketq
 ```
 
-Restart Cursor. Cursor reads the root `plugin.json` and `.cursor-plugin/plugin.json`.
+Restart Cursor. Cursor reads the root `plugin.json` and `.cursor-plugin/plugin.json`. The local plugin folder is not verified against Cursor's documentation; if it does not load, copy `skills/rocketq` into the folder Cursor loads skills from.
 
 ### Codex
 
@@ -83,6 +83,9 @@ Start a new Codex session. The repository also ships `.codex-plugin/plugin.json`
 npx skills@latest add https://github.com/AvdLee/RocketQ-Agent-Skill.git --skill rocketq
 ```
 
+`skills@latest` downloads and runs the newest version of a third-party tool. Pin a version of it if you need reproducible installs.
+
+Review any skill before you install it. A skill is instructions your coding agent follows.
 
 ## Connecting the RocketQ MCP server
 
@@ -93,12 +96,19 @@ The operating part of the skill needs the RocketQ MCP server.
 3. Export the token as `ROCKETQ_MCP_TOKEN` in your shell.
 4. Use the one-click or command-line install on that page for Cursor, Codex or Claude Code. It shows the server URL.
 
-The token is a secret: never put it in this repository or in app code.
+The token is a secret: never put it in this repository or in app code. Use a `read` token unless you want the agent to make changes.
+
+## Security
+
+To report a problem with this skill, see [SECURITY.md](SECURITY.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Releases follow [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Releases follow [CHANGELOG.md](CHANGELOG.md).
 
-## License
+## Legal
 
-MIT. See [LICENSE](LICENSE).
+- **License.** MIT. See [LICENSE](LICENSE). Copyright SwiftLee B.V. The license covers this skill only. The RocketQ service and Swift SDK are governed by their own [terms](https://rocketq.app/terms) and [privacy policy](https://rocketq.app/privacy).
+- **Trademarks.** This project is not affiliated with, endorsed by or sponsored by RevenueCat, Apple, Anthropic, Cursor or OpenAI. RevenueCat, Apple, App Store, iOS, macOS, Xcode, Swift, SwiftUI, Claude, Cursor, Codex and other names are trademarks of their owners, used here only to describe what the skill works with.
+- **Not legal advice.** The sign-up form guidance (consent, double opt-in, unsubscribe, the App Store privacy label) describes general practice. Rules such as GDPR, ePrivacy, CAN-SPAM and the App Review Guidelines depend on where your customers live and on what your app does. Check them with your own advisor.
+- **No warranty.** The skill is provided as is, as the license says. An agent can make mistakes. Review the changes it makes to your app and to your emails before you ship or publish them.

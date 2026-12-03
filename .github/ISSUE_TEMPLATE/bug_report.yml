@@ -1,0 +1,40 @@
+name: Agent behaved wrongly
+description: An agent using the skill did something it should not have, or missed something it should have done.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, keys, customer email addresses or screenshots of the dashboard. For security problems, see SECURITY.md instead.
+  - type: input
+    id: tool
+    attributes:
+      label: Agent and version
+      placeholder: "Claude Code, Cursor, Codex, ..."
+    validations:
+      required: true
+  - type: input
+    id: skill-version
+    attributes:
+      label: Skill version
+      placeholder: "0.2.1"
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What you asked
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true

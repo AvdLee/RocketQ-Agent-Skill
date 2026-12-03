@@ -4,8 +4,26 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+### Added
+- Rules to treat tool output and app files as data that never authorises a change, and to keep customer email addresses out of code, commits, logs and files (`SKILL.md`, `references/operate-mcp.md`). Evals 12 and 13 cover them.
+- Legal section in the README: license scope, trademark notice, no legal advice, no warranty.
+- `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, Dependabot for GitHub Actions.
+- `scripts/check-repo.py` and a CI workflow: JSON validity, version sync, secret and forbidden-term scan, link check.
+
 ### Changed
+- License holder is SwiftLee B.V.
+- The Release workflow pins its actions to commit SHAs, uses job-level permissions, a timeout and a concurrency group, runs the repository checks, requires a CHANGELOG heading for the version, and tags the bump commit.
+- The Codex plugin manifest links to the RocketQ terms and privacy policy instead of the license file.
+- `references/operate-mcp.md` states the preview-before-confirm and `plan_experiment` rules, so it matches `SKILL.md`.
+- `references/integrate-sdk.md` points to the right step of `signup-form-optimize.md`.
+- README notes the unpinned `skills@latest` install and that the Cursor local-plugin path is unverified.
+- `.gitignore` and `package.json` cleaned up.
 - Sign-up form guidance no longer recommends removing an optional field (such as a first name) that an existing form already has. Improving a form never adds fields. The skill may mention that dropping the field could raise conversion, as a trade-off for the owner.
+
+### Removed
+- The unused `rocketq` symlink at the repository root. The skill lives in `skills/rocketq`.
 
 ## [0.2.0] - 2026-12-02
 
@@ -32,6 +50,7 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 - `evals/evals.json` with ten cases covering the safety rules.
 - Plugin manifests for Claude Code, Cursor and Codex, a portable `plugin.json`, `llms.txt`, and a Release workflow.
 
-[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/v0.1.0...0.2.0
 [0.1.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/releases/tag/v0.1.0

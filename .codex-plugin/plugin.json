@@ -33,6 +33,7 @@
       "Add an email sign-up form to my onboarding.",
       "Show how my lifecycle emails perform."
     ],
-    "termsOfServiceURL": "https://github.com/AvdLee/RocketQ-Agent-Skill/blob/main/LICENSE"
+    "privacyPolicyURL": "https://rocketq.app/privacy",
+    "termsOfServiceURL": "https://rocketq.app/terms"
   }
 }

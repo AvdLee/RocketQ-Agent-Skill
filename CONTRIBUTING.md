@@ -17,10 +17,10 @@ Read [AGENTS.md](AGENTS.md) first. It lists the hard rules (no secrets, no real 
 3. If you change a claim about an Apple API, check Apple's documentation and update its **Verified** or **Unverified** mark. Add what you could not check to the "Not verified" list.
 4. If you change a tool name, an argument or a safety rule, check it against the RocketQ MCP server's tool list and keep `SKILL.md` and `operate-mcp.md` consistent.
 5. Add or update an eval when you add or change a safety rule.
-6. Validate the JSON files:
+6. Run the repository checks (JSON validity, version sync, secret and forbidden-term scan, links). CI runs the same script:
 
    ```bash
-   for f in evals/evals.json plugin.json .claude-plugin/*.json .codex-plugin/plugin.json .cursor-plugin/plugin.json; do python3 -m json.tool "$f" > /dev/null && echo "ok $f"; done
+   python3 scripts/check-repo.py
    ```
 
 7. Add a line to `CHANGELOG.md` under "Unreleased".
@@ -35,8 +35,8 @@ Read [AGENTS.md](AGENTS.md) first. It lists the hard rules (no secrets, no real 
 
 ## Releases
 
-Run the **Release** workflow from `main` with a new semantic version (for example `0.2.0`). It bumps the version in every manifest, commits, tags and creates a GitHub release. Update `CHANGELOG.md` first.
+Add a `## [x.y.z] - date` heading to `CHANGELOG.md` and merge it to `main` first. Then run the **Release** workflow from `main` with that version (for example `0.2.1`). It checks the repository, bumps the version in every manifest, commits, tags and creates a GitHub release. It stops if the CHANGELOG heading is missing.
 
 ## Conduct
 
-Be respectful and constructive. Assume positive intent.
+Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
