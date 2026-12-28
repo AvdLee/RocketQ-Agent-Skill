@@ -93,4 +93,4 @@ Say what you found, in this order:
 
 ## With RocketQ
 
-The integration call is `RocketQ.shared.collect(email:consentText:)`, placed at step 5. `consentText` is the exact consent line the form shows. The `setEmail` call it replaces, the stop rule when no form exists, and the Debug validation are in `integrate-sdk.md`. RocketQ sends the confirmation email, so the "Check your inbox" state is correct for it.
+The integration call is `RocketQ.shared.collect(email:consentText:source:)`, placed at step 5. `consentText` is the exact consent line the form shows, and `source` is a short fixed name of the place, such as `onboarding`. The `setEmail` call it replaces, the stop rule when no form exists, and the Debug validation are in `integrate-sdk.md`. RocketQ sends the confirmation email, so the "Check your inbox" state is correct for it.

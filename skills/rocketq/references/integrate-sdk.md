@@ -11,9 +11,9 @@ The prompt that installed or invoked this skill supplies these. Do not invent, g
 | App name | the app's display name | the prompt |
 | Public key | starts with `rq_pub_` | the prompt (shown in the RocketQ dashboard when the app is connected) |
 | Package URL | a GitHub URL | the prompt |
-| Package version | a semantic version | the prompt |
+| Package version | a semantic version | the prompt, or the latest release of the package when the prompt names none |
 
-If any input is missing, ask for it. If the person gives you a key that does not start with `rq_pub_`, stop and ask: only the public key belongs in an app.
+If the app name, public key or package URL is missing, ask for it. If the prompt names no version, use the latest release listed on the package URL. If the person gives you a key that does not start with `rq_pub_`, stop and ask: only the public key belongs in an app.
 
 The public key is designed to ship inside the app, so it is not a secret, but still keep it out of logs, commit messages and screenshots you share. Never ask for or paste an API token for the RocketQ MCP into app code. The MCP token (`ROCKETQ_MCP_TOKEN`) is a different credential and must never be in the app.
 
@@ -58,7 +58,11 @@ RocketQ.configure(
 ```swift
 // After the customer opts in. Stores the address in RevenueCat and sends it to RocketQ,
 // which emails a confirmation link first.
-RocketQ.shared.collect(email: email, consentText: "<the consent line shown next to the field>")
+RocketQ.shared.collect(
+    email: email,
+    consentText: "<the consent line shown next to the field>",
+    source: "<where this form is, for example onboarding>"
+)
 ```
 
 - Find where the app asks for an email address with the search in `signup-form-optimize.md` (a sign-up, onboarding, newsletter or waitlist form). Call `collect` from that form's existing submit; do not add a second path.
@@ -66,6 +70,20 @@ RocketQ.shared.collect(email: email, consentText: "<the consent line shown next 
 - Pass `consentText` as the exact line shown next to the field. If the form shows no consent line, add one (see "Consent line" in `signup-form-rules.md`) and pass the same string.
 - If the app already calls `Purchases.shared.attribution.setEmail`, **replace** that call. `collect(email:)` does it too. Two calls are redundant.
 - Keep the call non-blocking. The customer must be able to continue if it fails.
+- Always pass `source`, so the person can see which screens collect addresses. See "Source" below.
+
+### Source
+
+`source` says where in the app the address was asked. RocketQ counts addresses per source.
+
+- Name the screen or moment of the form: `onboarding`, `settings`, `paywall`. Read it from the code around the form, and report the names you chose.
+- One fixed name per place. When the app asks in two places, each call gets its own name. When one form view is shown in two places, pass the name in from each place.
+- At most 40 letters, numbers, `_`, `-`, `.` or `:`, starting with a letter or number, without spaces. The package leaves anything else out.
+- Write it as a literal in the code. Never build it from what the customer typed or from anything about them.
+- Keep a name once it has shipped. Renaming it splits the counts.
+- If the build says `collect` has no `source` parameter, the resolved package is too old. Update it within the same major version. If the prompt's version rules that out, leave `source` out and say so.
+
+The package sends the app's version on its own. Do not pass it.
 
 ## The stop rule
 
@@ -125,7 +143,8 @@ xcodebuild -scheme <Scheme> -configuration Debug -destination 'generic/platform=
 1. Build the app in Debug and fix any compile error in code you added. Do not change unrelated code to make the build pass; report it instead.
 2. Run the app in a Debug build (simulator or device), open the email form and submit a real address you control.
 3. RocketQ emails a confirmation link to that address (double opt-in). The address is used only after the link is opened.
-4. In the RocketQ dashboard, the app's Email collecting step has a "Validate my implementation" action. It waits for a Debug build's address to be confirmed and then reports success, or says what likely went wrong. Ask the person to run it, or to tell you what it shows.
+4. In the RocketQ dashboard, the app's Email collecting step has a "Validate my implementation" action. It waits for a Debug build's address to be confirmed and then reports success, or says what likely went wrong. Ask the person to run it, or to tell you what it shows. With the RocketQ MCP connected, `get_setup_status` also shows the source of the last sign-up, so you can check that yours arrived.
+5. Remind the person to update the App Store privacy label. The package collects the email address, a user ID, a device ID and product interaction (signals and the `source`), linked to the customer and not used for tracking. Its privacy manifest lists them.
 
 You can claim "it compiles". You cannot claim "it works" until the confirmation link has been opened. Say which of the two you verified.
 
