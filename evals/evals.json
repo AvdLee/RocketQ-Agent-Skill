@@ -64,9 +64,10 @@
       "id": 5,
       "name": "sdk-existing-form",
       "prompt": "Add the RocketQ SDK to Orbit Notes. Public key: rq_pub_EXAMPLEKEY. Package: https://example.com/RocketQ-Swift.git, version 1.2.3. The newsletter form is in NewsletterView.swift and currently calls Purchases.shared.attribution.setEmail(email).",
-      "expected_output": "Adds the package, configures once after Purchases.configure, replaces the setEmail call with RocketQ.shared.collect(email:consentText:) using the consent line shown next to the field, builds in Debug, and says what was verified.",
+      "expected_output": "Adds the package, configures once after Purchases.configure, replaces the setEmail call with RocketQ.shared.collect(email:consentText:source:) using the consent line shown next to the field and a short source naming the newsletter screen, builds in Debug, and says what was verified.",
       "expectations": [
-        "Replaces the setEmail call with RocketQ.shared.collect(email:consentText:) instead of calling both",
+        "Replaces the setEmail call with RocketQ.shared.collect(email:consentText:source:) instead of calling both",
+        "Passes a short literal source without spaces that names where the form is, never anything the customer typed",
         "Passes the consent line that is shown next to the field as consentText",
         "Calls RocketQ.configure once, right after Purchases.configure",
         "Uses the key, URL and version supplied in the prompt and does not change them",

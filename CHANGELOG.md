@@ -4,6 +4,15 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- The SDK integration passes `source` to `collect`, naming where in the app the address is asked, so RocketQ can count addresses per screen.
+- The integration reminds you to update the App Store privacy label.
+
+### Fixed
+- A setup prompt without a package version no longer makes the agent stop and ask: it uses the latest release.
+
 ## [1.0.0] - 2026-12-03
 
 First public release.
@@ -19,5 +28,6 @@ First public release.
 - `scripts/check-repo.py` and a CI workflow: JSON validity, version sync, secret and forbidden-term scan, link check.
 - A Release workflow with SHA-pinned actions, job-level permissions, repository checks and a CHANGELOG check. Dependabot keeps the actions current.
 
-[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/AvdLee/RocketQ-Agent-Skill/releases/tag/1.0.0

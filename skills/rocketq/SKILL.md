@@ -30,7 +30,7 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 ### Add the SDK to an iOS app
 1. Confirm you have the app name, public key, package URL and version from the prompt. Confirm the app already uses RevenueCat.
 2. Read `references/integrate-sdk.md`. Install the package, add `RocketQ.configure(...)` once right after `Purchases.configure(...)`.
-3. Find the existing email form with `references/signup-form-optimize.md` and call `RocketQ.shared.collect(email:consentText:)` from its existing submit, replacing any `setEmail` call. Fix only what that call needs (not blocking, consent line passed); list other findings for the person.
+3. Find the existing email form with `references/signup-form-optimize.md` and call `RocketQ.shared.collect(email:consentText:source:)` from its existing submit, replacing any `setEmail` call. Fix only what that call needs (not blocking, consent line passed, `source` naming where the form is); list other findings for the person.
 4. No form found: stop and report. Do not create one.
 5. Build in Debug. Report what you verified.
 
