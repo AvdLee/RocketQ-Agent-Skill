@@ -45,6 +45,7 @@ skills/rocketq/
     signup-form-appkit.md       form code for AppKit
     signup-form-macos.md        what is specific to the Mac
     integrate-sdk.md            install and wire the Swift SDK
+    setup-app.md                set an app up through MCP, and what stays with you
     operate-mcp.md              how RocketQ behaves through MCP, and where agents go wrong
 ```
 

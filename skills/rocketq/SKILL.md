@@ -1,6 +1,6 @@
 ---
 name: rocketq
-description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), finding and improving an existing email sign-up form, or building one on request, on iOS or macOS (SwiftUI, UIKit, AppKit, consent, double opt-in, accessibility, App Store privacy label), and operating RocketQ through its MCP server (email copy and versions, publishing, flows and switches, parameters, A/B tests, performance).
+description: Use when working with RocketQ, which turns RevenueCat webhooks into lifecycle email for iOS apps. Covers adding the RocketQ Swift SDK to an app (`RocketQ.configure`, `RocketQ.shared.collect`), finding and improving an existing email sign-up form, or building one on request, on iOS or macOS (SwiftUI, UIKit, AppKit, consent, double opt-in, accessibility, App Store privacy label), and setting an app up and operating RocketQ through its MCP server (sending domain, sender, setup status, email copy and versions, publishing, flows and switches, parameters, A/B tests, performance).
 ---
 
 # RocketQ
@@ -26,6 +26,11 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 - Change only what was asked. Do not refactor the app while integrating.
 
 ## Task Workflows
+
+### Set up a newly connected app
+1. Read `references/setup-app.md`.
+2. `get_setup_status` first, then work through `setup.next` one step at a time.
+3. Ask before anything that sends an email, changes DNS or switches something on. Say what only the person can do and wait.
 
 ### Add the SDK to an iOS app
 1. Confirm you have the app name, public key, package URL and version from the prompt. Confirm the app already uses RevenueCat.
@@ -66,6 +71,7 @@ RocketQ sends lifecycle email (trial reminders, cancellation follow-ups, billing
 
 | Topic | Read |
 | --- | --- |
+| Set an app up through MCP: domain, sender, SDK, finishing, what stays with the person | `references/setup-app.md` |
 | Install the SDK, `configure`, `collect`, SPM versus Xcode project, Debug validation, common failures | `references/integrate-sdk.md` |
 | An email form may already exist: find it, audit it, improve it, call RocketQ from it | `references/signup-form-optimize.md` |
 | The person asked for a new form and the app has none | `references/signup-form-create.md` |

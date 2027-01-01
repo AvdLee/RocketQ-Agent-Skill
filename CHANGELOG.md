@@ -4,6 +4,9 @@ All notable changes to this skill are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+- `references/setup-app.md` and a setup workflow: take an app from connected to sending through the RocketQ MCP server, with the steps that stay with the person.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
